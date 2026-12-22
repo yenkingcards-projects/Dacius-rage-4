@@ -5,7 +5,7 @@ export const I = { mx: 0, my: 0, lx: 0, ly: 0, fire: false, aim: false, touch: f
 export const took = k => { const v = I.press[k]; I.press[k] = false; return v; };
 const hit = k => { I.press[k] = true; };
 let el = null, joy = null, knob = null;
-const KEY = { Space: 'jump', ShiftLeft: 'dash', ShiftRight: 'dash', KeyQ: 'swap', KeyF: 'ult', KeyR: 'reload', KeyE: 'ult', Digit1: 'gun0', Digit2: 'gun1', Escape: 'pause', KeyP: 'pause' };
+const KEY = { Space: 'jump', ShiftLeft: 'dash', ShiftRight: 'dash', KeyQ: 'swap', KeyF: 'ult', KeyR: 'reload', KeyE: 'ult', Digit1: 'gun0', Digit2: 'gun1', Escape: 'pause', KeyP: 'pause', KeyC: 'crouch', KeyT: 'auto' };
 export function initInput(canvas, ui) {
   el = canvas; joy = ui.querySelector('#joy'); knob = joy.firstElementChild; const T = {};
   const setTouch = () => { if (!I.touch) { I.touch = true; document.body.classList.add('touch'); } };
@@ -40,7 +40,7 @@ const GP = {};
 export function poll(dt) {
   const k = I.keys, x = (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0), y = (k.KeyS || k.ArrowDown ? 1 : 0) - (k.KeyW || k.ArrowUp ? 1 : 0); let mx = I.mx + x, my = I.my + y;
   const g = navigator.getGamepads && [...navigator.getGamepads()].find(p => p && p.connected && p.axes.length > 3);
-  if (g) { const dz = v => Math.abs(v) < .16 ? 0 : Math.sign(v) * (Math.abs(v) - .16) / .84, c = v => v * Math.abs(v); mx += dz(g.axes[0]); my += dz(g.axes[1]); I.lx += c(dz(g.axes[2])) * dt * 3.6; I.ly += c(dz(g.axes[3])) * dt * 2.6; const b = (i, n) => { const v = g.buttons[i] && g.buttons[i].pressed; if (v && !GP[i]) hit(n); GP[i] = v; }; b(0, 'jump'); b(1, 'dash'); b(2, 'reload'); b(3, 'swap'); b(5, 'ult'); b(9, 'pause'); const f = g.buttons[7] && g.buttons[7].value > .3; if (f !== GP.f) { I.fire = f; GP.f = f; } const a = g.buttons[6] && g.buttons[6].value > .3; if (a !== GP.a) { I.aim = a; GP.a = a; if (a) hit('aim'); } I.pad = true; } else I.pad = false;
+  if (g) { const dz = v => Math.abs(v) < .16 ? 0 : Math.sign(v) * (Math.abs(v) - .16) / .84, c = v => v * Math.abs(v); mx += dz(g.axes[0]); my += dz(g.axes[1]); I.lx += c(dz(g.axes[2])) * dt * 3.6; I.ly += c(dz(g.axes[3])) * dt * 2.6; const b = (i, n) => { const v = g.buttons[i] && g.buttons[i].pressed; if (v && !GP[i]) hit(n); GP[i] = v; }; b(0, 'jump'); b(1, 'dash'); b(2, 'reload'); b(3, 'swap'); b(5, 'ult'); b(9, 'pause'); b(11, 'crouch'); b(4, 'auto'); const f = g.buttons[7] && g.buttons[7].value > .3; if (f !== GP.f) { I.fire = f; GP.f = f; } const a = g.buttons[6] && g.buttons[6].value > .3; if (a !== GP.a) { I.aim = a; GP.a = a; if (a) hit('aim'); } I.pad = true; } else I.pad = false;
   const l = Math.hypot(mx, my); if (l > 1) { mx /= l; my /= l; } return [mx, my];
 }
 export const buzz = ms => { if (I.touch && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) try { navigator.vibrate(ms); } catch { /* not allowed yet */ } };

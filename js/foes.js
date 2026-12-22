@@ -32,12 +32,12 @@ export class Foes {
   }
   kill(f, o = {}) {
     const G = this.G, y = f.y + .7 * f.d.s; f.hp = 0; f.gone = 1; G.fx.feathers(f.x, y, f.z, DUCK_C[f.k], f.k === 'honker' ? 30 : 13); sfx('bonk', { x: f.x, z: f.z }); sfx('die', { x: f.x, z: f.z, v: .8 }); if (f.mk) f.mk.off = 1;
-    if (f.side) return; G.addRage(f.d.score * (o.rage || 1) * (o.mine ? 1 : .45)); G.gain(f.d.bolts, f.x, y, f.z); G.count.ducks++; if (o.mine) { G.hud.mark(o.head ? 'headkill' : 'kill'); G.streak(o.head, f); }
+    if (f.side) return; G.addRage(f.d.score * (o.rage || 1) * (o.mine ? 1 : .45)); G.gain(f.d.bolts, f.x, y, f.z); G.count.ducks++; G.progT = G.t; G.loot.drop(f.x, y, f.z, f.d.score); if (o.mine && G.p.up.eat) G.p.heal(G.p.up.eat); if (o.mine) { G.hud.mark(o.head ? 'headkill' : 'kill'); G.streak(o.head, f); }
   }
   // who this duck wants
   pick(f) {
     const G = this.G, L = G.L, ey = f.y + f.d.eye; let best = null, bs = 1e9; const c = f.side ? this.l.filter(q => !q.side && q.hp > 0 && q.born <= 0) : [G.p, ...G.crew.l, ...(G.champ ? [G.champ] : []), ...this.l.filter(q => q.side)];
-    for (const q of c) { if (q.dead || q.down > 0 || q.hp <= 0) continue; const ds = Math.hypot(q.x - f.x, q.z - f.z) * (q === G.p ? .7 : 1); if (ds < bs) { const see = ds < 46 && L.sees(f.x, ey, f.z, q.x, q.y + 1.2, q.z); const s = ds + (see ? 0 : 14); if (s < bs) { bs = s; best = q; f.see = see; } } }
+    for (const q of c) { if (q.dead || q.down > 0 || q.hp <= 0) continue; const ds = Math.hypot(q.x - f.x, q.z - f.z) * (q === G.p ? .7 : 1); if (ds < bs) { const see = ds < 46 && L.sees(f.x, ey, f.z, q.x, q.y + (q.chest || 1.2), q.z); const s = ds + (see ? 0 : 14); if (s < bs) { bs = s; best = q; f.see = see; } } }
     f.tg = best;
   }
   update(dt) {

@@ -120,13 +120,13 @@ export function instanced(geo, mat, n, shadow = true, rig = false) {
 }
 
 // ---- sky: two-tone air, sun, clouds, stars, and the hole ----
-export const SKY = { uTop: { value: new T.Color() }, uMid: { value: new T.Color() }, uLow: { value: new T.Color() }, uCloud: { value: new T.Color() }, uCl: { value: .5 }, uStars: { value: 0 }, uHd: { value: new T.Vector3(0, .6, -.8).normalize() }, uHs: { value: 0 }, uCrack: { value: 0 }, uSunK: { value: 1 } };
+export const SKY = { uTop: { value: new T.Color() }, uMid: { value: new T.Color() }, uLow: { value: new T.Color() }, uCloud: { value: new T.Color() }, uCl: { value: .5 }, uStars: { value: 0 }, uHd: { value: new T.Vector3(0, .6, -.8).normalize() }, uHs: { value: 0 }, uCrack: { value: 0 }, uSunK: { value: 1 }, uSunR: { value: 0 } };
 const skyMat = () => new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, uniforms: { ...U, ...SKY },
   vertexShader: `varying vec3 vD; void main(){ vD=position; vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.); gl_Position=p.xyww; }`,
-  fragmentShader: `varying vec3 vD; uniform sampler2D uNoise; uniform float uTime,uCl,uStars,uHs,uCrack,uSunK; uniform vec3 uTop,uMid,uLow,uCloud,uSun,uSunCol,uHd,uFog;
+  fragmentShader: `varying vec3 vD; uniform sampler2D uNoise; uniform float uTime,uCl,uStars,uHs,uCrack,uSunK,uSunR; uniform vec3 uTop,uMid,uLow,uCloud,uSun,uSunCol,uHd,uFog;
   float h1(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
   vec3 stars(vec3 d){ vec2 u=vec2(atan(d.z,d.x)*24.,d.y*38.); vec2 c=floor(u),f=fract(u)-.5; float r=h1(c); vec2 o=(vec2(h1(c+7.),h1(c+13.))-.5)*.7; float t=.6+.4*sin(uTime*(1.+r*3.)+r*40.); return mix(vec3(.7,.8,1.),vec3(1.,.8,.6),h1(c+3.))*smoothstep(.09*r+.02,0.,length(f-o))*step(.55,r)*t*2.2; }
-  vec3 air(vec3 d){ float y=max(0.,d.y); vec3 c=mix(uMid,uTop,pow(min(1.,y*1.35),.62)); c=mix(uLow,c,smoothstep(0.,.22,y)); float s=max(0.,dot(d,uSun)); c+=uSunCol*(pow(s,8.)*.13+pow(s,64.)*.4+smoothstep(.9994,.9997,s)*14.)*uSunK;
+  vec3 air(vec3 d){ float y=max(0.,d.y); vec3 c=mix(uMid,uTop,pow(min(1.,y*1.35),.62)); c=mix(uLow,c,smoothstep(0.,.22,y)); float s=max(0.,dot(d,uSun)); c+=uSunCol*(pow(s,8.)*.13+pow(s,64.)*.4+smoothstep(.9994-uSunR*.008,.9997-uSunR*.0075,s)*mix(14.,.55,uSunR))*uSunK;
     c+=stars(d)*uStars*smoothstep(-.02,.3,d.y);
     float k=d.y+.09; if(k>.0&&uCl>0.){ vec2 u=d.xz/k*.055; float a=texture2D(uNoise,u+uTime*.0012).r*.6+texture2D(uNoise,u*2.7-uTime*.002).g*.3+texture2D(uNoise,u*7.).b*.1; float m=smoothstep(1.-uCl,1.25-uCl,a)*smoothstep(.0,.16,d.y); float b=texture2D(uNoise,u+uSun.xz*.02+uTime*.0012).r; c=mix(c,uCloud*(.72+.5*(a-b)*2.)+uSunCol*pow(s,5.)*.5*uSunK,m*.88);} return c; }
   void main(){ vec3 d=normalize(vD); vec3 c; float glow=0.;
@@ -195,7 +195,7 @@ export class Gfx {
   light(L) {
     U.uSun.value.set(...L.sun).normalize(); U.uSunCol.value.set(L.sunCol); this.sun.color.set(L.sunCol); this.sunI = this.sun.intensity = L.sunI; this.hemi.color.set(L.hemi[0]); this.hemi.groundColor.set(L.hemi[1]); this.hemi.intensity = L.hemi[2];
     U.uFog.value.set(L.fog[0]); U.uFogSun.value.set(L.fog[1]); U.uFogK.value.set(L.fog[2], L.fog[3], L.fog[4] || 0); U.uRim.value.set(L.rim);
-    SKY.uTop.value.set(L.sky[0]); SKY.uMid.value.set(L.sky[1]); SKY.uLow.value.set(L.sky[2]); SKY.uCloud.value.set(L.cloud[0]); SKY.uCl.value = L.cloud[1]; SKY.uStars.value = L.stars; SKY.uSunK.value = L.sunK === undefined ? 1 : L.sunK;
+    SKY.uTop.value.set(L.sky[0]); SKY.uMid.value.set(L.sky[1]); SKY.uLow.value.set(L.sky[2]); SKY.uCloud.value.set(L.cloud[0]); SKY.uCl.value = L.cloud[1]; SKY.uStars.value = L.stars; SKY.uSunK.value = L.sunK === undefined ? 1 : L.sunK; SKY.uSunR.value = 0;
     this.F.uE.value = L.exp || 1; this.F.uSat.value = L.sat || 1.08; this.F.uGain.value.set(L.gain || '#ffffff'); this.F.uLift.value.set(L.lift || '#000000'); this.F.uBl.value = L.bloom || .5;
     this.bake();
   }

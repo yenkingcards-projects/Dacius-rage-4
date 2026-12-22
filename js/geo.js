@@ -13,6 +13,12 @@ function rounded(w, h, d, b) {
   }
   return g;
 }
+// turn a gun into gold, but not the hands that hold it (part 9)
+export function gild(q) {
+  const lum = new Color(), hi = new Color('#fff0a8'), mid = new Color('#ffb81e'), lo = new Color('#8a4a08');
+  for (const g of [q.body, q.move]) { const c = g.attributes.color, p = g.attributes.aPart; for (let i = 0; i < c.count; i++) { if (p.getX(i) === 9) continue; lum.setRGB(c.getX(i), c.getY(i), c.getZ(i)); const v = clamp(Math.sqrt(lum.r * .3 + lum.g * .55 + lum.b * .15) * 1.15); lum.copy(lo).lerp(mid, Math.min(1, v * 1.9 + .12)); if (v > .55) lum.lerp(hi, (v - .55) * 1.5); c.setXYZ(i, lum.r, lum.g, lum.b); } }
+  return q;
+}
 export function kit() {
   const P = [], N = [], C = [], E = [], T = [], V = [], I = []; let part = 0, piv = [0, 0, 0], em = 0;
   const put = (g, col, x, y, z, o = {}) => {

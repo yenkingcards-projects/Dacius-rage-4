@@ -6,7 +6,7 @@ import { rng, fbm, noise, smooth, clamp, lerp } from './math.js';
 // Solid props. [half width x, half depth z, height]. Turning a prop by a quarter swaps x and z.
 export const PROPS = {
   crate: [.8, .8, 1.5], crate2: [1.25, 1.25, 2.4], barrel: [.45, .45, 1.15], logs: [2.6, .95, 1.7], planks: [1.7, .8, 1.45], fence: [1.6, .16, 1.2],
-  wall: [2, .5, 3.6], bags: [1.6, .5, 1.05], tower: [1.6, 1.6, 7], shed: [3.2, 2.6, 4.4], mill: [4.4, 3.2, 5.6], container: [3.1, 1.3, 2.7], car: [2.2, 1, 1.35], cars: [2.2, 1.05, 3.5],
+  wall: [2, .5, 3.6], bags: [1.6, .5, 1.05], tower: [1.6, 1.6, 5.1], shed: [3.2, 2.6, 4.4], mill: [4.4, 3.2, 5.6], container: [3.1, 1.3, 2.7], car: [2.2, 1, 1.35], cars: [2.2, 1.05, 3.5],
   pipe: [2.7, .95, 1.9], amp: [1.5, .9, 3], tent: [2, 2, 2.7], tree: [.38, .38, 6], pine: [.34, .34, 7], rock: [1.35, 1.15, 1.9], rock2: [2.3, 2, 3.6], lamp: [.16, .16, 3.4],
   table: [1.5, .6, .95], smoker: [1.7, .85, 2.3], hay: [1.05, .75, 1.3], statue: [1.3, 1.3, 4.6], sign: [.8, .14, 2.1], crane: [1.5, 1.5, 14], throne: [3.4, 2.4, 8], gear: [1.7, .5, 3.3],
   window: [1.6, .3, 4.2], keep: [5, 3.6, 8.5], crystal: [1, 1, 3.4], stump: [.6, .6, .7], drum: [.9, .9, 1.7], post: [.25, .25, 1.4], cushion: [1.1, 1.1, .8], sedan: [2.3, 1.02, 1.42],
@@ -33,12 +33,12 @@ const PAT = {
 export const MAPS = [
   { seed: 11, path: [[4, 92, 10, 0], [-14, 50, 19, 0], [15, 2, 21, 2.5], [-6, -52, 25, 5]], pats: ['yard', 'rows', 'ring'],
     t: [[['gerald', 2, -9]], [['gerald', -9, -10], ['gerald', 11, -3]], [['gerald', -11, -9], ['gerald', 11, -9], ['gerald', 0, -13]]],
-    extra: [[['sign', 11, 14, 0]], [['mill', -14, -13, 0]], [['tower', -18, -13, 0], ['tower', 18, -12, 0], ['statue', 0, 17, 0]]],
+    extra: [[['sign', 11, 14, 0], ['tower', -13, 2, 0]], [['mill', -14, -13, 0]], [['tower', -18, -13, 0], ['tower', 18, -12, 0], ['statue', 0, 17, 0]]],
     waves: [['waddler*6', 'waddler*4 gunner*1'], ['waddler*6 gunner*2', 'waddler*4 gunner*3'], ['waddler*6 gunner*3 honker*1', 'gunner*4 waddler*6']], surge: 'waddler*5 gunner*2|waddler*6 gunner*2|honker*1 waddler*5 gunner*2' },
   { seed: 23, path: [[-6, 92, 10, 0], [16, 48, 20, 1], [-14, 0, 22, 2], [8, -54, 25, 4]], pats: ['cross', 'maze', 'yard'],
     t: [[['gerald', -7, -11], ['clap', 5, -3]], [['clap', -9, 3], ['gerald', 3, -13], ['gerald', 14, -1]], [['clap', -7, -5], ['clap', 8, -4], ['gerald', -13, -12], ['gerald', 13, -12]]],
     amps: [[1, -14, -9], [2, 1, -19]],
-    extra: [[['crane', -17, 4, 0]], [['sedan', 17, 8, 1], ['cars', -17, 12, 0]], [['crane', 18, 3, 0], ['cars', -19, 5, 1]]],
+    extra: [[['crane', -17, 4, 0], ['tower', 15, 8, 0]], [['sedan', 17, 8, 1], ['cars', -17, 12, 0], ['tower', -4, 16, 0]], [['crane', 18, 3, 0], ['cars', -19, 5, 1]]],
     waves: [['waddler*6 gunner*2', 'gunner*3 waddler*4'], ['waddler*6 gunner*3', 'honker*1 waddler*5 gunner*2'], ['knight*1 gunner*4 waddler*5', 'honker*1 gunner*4 waddler*5']], surge: 'waddler*7 gunner*2|knight*2 waddler*5|honker*1 gunner*4 waddler*5' },
   { seed: 37, path: [[8, 92, 10, 0], [-10, 47, 20, 1.5], [14, -2, 21, 4], [-4, -56, 26, 7]], pats: ['maze', 'ring', 'cross'],
     t: [[['laser', 0, -14]], [['laser', -12, -12], ['gerald', 7, -10]], [['laser', -14, -13], ['laser', 14, -13], ['gerald', -5, -6], ['gerald', 6, -5]]],
@@ -46,12 +46,12 @@ export const MAPS = [
     waves: [['waddler*7 gunner*2', 'gunner*4'], ['knight*2 gunner*3', 'waddler*7 gunner*3'], ['knight*2 gunner*4 waddler*4', 'honker*2 gunner*4']], surge: 'gunner*3 waddler*6|knight*2 gunner*3 waddler*4|honker*2 knight*1 gunner*4' },
   { seed: 51, path: [[-4, 92, 10, .5], [12, 48, 20, .5], [-15, 0, 22, .8], [6, -54, 26, 1.6]], pats: ['rows', 'open', 'maze'],
     t: [[['paint', -5, 1], ['rack', 6, -14]], [['paint', 7, 2], ['clap', -7, -4], ['rack', -4, -16]], [['paint', -7, 4], ['clap', 8, 2], ['rack', -15, -13], ['rack', 14, -14], ['gerald', 0, -11]]],
-    extra: [[['smoker', 14, 11, 1], ['table', -3, 13, 0]], [['smoker', -13, 10, 0], ['smoker', -9, 12, 0], ['table', 3, 12, 0], ['table', 9, 5, 0]], [['shed', -18, 4, 1], ['smoker', 17, 7, 1], ['smoker', 17, 2, 1]]],
+    extra: [[['smoker', 14, 11, 1], ['table', -3, 13, 0], ['tower', -14, 8, 0]], [['smoker', -13, 10, 0], ['smoker', -9, 12, 0], ['table', 3, 12, 0], ['table', 9, 5, 0]], [['tower', 15, 14, 0], ['shed', -18, 4, 1], ['smoker', 17, 7, 1], ['smoker', 17, 2, 1]]],
     waves: [['drake*3 waddler*5', 'tosser*2 waddler*5'], ['drake*4 tosser*2', 'waddler*7 gunner*3 tosser*1'], ['drake*4 honker*1 tosser*3', 'knight*2 drake*4 gunner*2']], surge: 'drake*4 waddler*6|tosser*3 waddler*5 drake*2|honker*2 drake*4 gunner*2' },
   { seed: 67, path: [[0, 94, 11, 0], [-17, 50, 21, 2], [16, 2, 22, 5], [-2, -54, 29, 9]], pats: ['ring', 'cross', 'ring'],
     t: [[['gerald', -8, -9], ['clap', 5, -4], ['laser', 6, -15]], [['rack', -5, -17], ['paint', 4, 3], ['gerald', -13, -3], ['laser', 14, -11]], [['gerald', -10, -3], ['gerald', 10, -3], ['clap', 0, -9], ['laser', -15, -8], ['laser', 15, -8], ['rack', -9, -14], ['rack', 9, -14]]],
     amps: [[2, -20, 3]],
-    extra: [[['statue', 16, 12, 0]], [['statue', -17, 11, 0], ['tower', 19, 5, 0]], [['throne', 0, -23, 0], ['statue', -17, 17, 0], ['statue', 17, 17, 0], ['cushion', -5, -19, 0], ['cushion', 5, -19, 0]]],
+    extra: [[['statue', 16, 12, 0], ['tower', -15, 9, 0]], [['statue', -17, 11, 0], ['tower', 19, 5, 0]], [['throne', 0, -23, 0], ['statue', -17, 17, 0], ['statue', 17, 17, 0], ['cushion', -5, -19, 0], ['cushion', 5, -19, 0]]],
     waves: [['waddler*7 gunner*3 knight*1', 'honker*1 gunner*4'], ['drake*4 knight*2 gunner*2', 'tosser*3 waddler*8'], ['honker*2 knight*2 gunner*4', 'drake*4 tosser*2 gunner*3 waddler*4']], surge: 'waddler*8 gunner*3|knight*2 drake*4 waddler*4|honker*2 tosser*2 gunner*3|knight*2 honker*1 waddler*8' },
   { seed: 83, void: 1, path: [[0, 92, 11, 0], [18, 50, 18, 3], [-17, 4, 19, 6], [0, -50, 27, 9]], pats: ['open', 'yard', 'open'],
     t: [[['laser', 0, -12], ['gerald', -8, -6]], [['clap', 5, -5], ['rack', -6, -13], ['gerald', 10, 2]], [['gerald', -16, -2], ['gerald', 16, -2], ['laser', -10, -12], ['laser', 10, -12]]],
@@ -119,6 +119,16 @@ export function buildLayout(n) {
   const scatter = (k, n, lo, hi, s0, s1) => { for (let i = 0, tries = 0; i < n && tries < n * 14; tries++) { const x = R.r(X0 + 6, X0 + NX - 6), z = R.r(Z0 + 6, Z0 + NZ - 6), d = outside(x, z); if (d < lo || d > hi || !free(x, z, 1.4)) continue; const s = R.r(s0, s1), y = height(x, z) - .15; L.props.push({ k, x, y, z, r: R.r(0, 7), s }); if (d < 5) { const q = PROPS[k]; L.boxes.push({ x, z, hx: q[0] * s * .85, hz: q[1] * s * .85, y0: y - 2, y1: y + q[2] * s, k }); } taken.push([x, z, k === 'tree' ? 1.6 : 1.2]); i++; } };
   scatter(th.tree, th.trees, 1.5, 32, .85, 1.6); scatter('rock', th.rocks, .5, 24, .6, 1.7);
   for (let i = 0; i < 9 && !isVoid; i++) { const p = L.points[i % 3], a = R.r(0, 7), x = p.x + Math.cos(a) * p.r * .9, z = p.z + Math.sin(a) * p.r * .9; if (free(x, z, 1.2) && [0, 1, 2].every(k => segD(x, z, P[k], P[k + 1])[0] > 6)) add('sign', x, z, 0); }
+
+  // towers can be climbed: put the ladder on the most open side, and rails (good cover) round the top with a gap in them
+  L.ladders = [];
+  for (const p of L.props) if (p.k === 'tower') {
+    const own = L.boxes.find(b => b.k === 'tower' && b.x === p.x && b.z === p.z), room = q => { let s = 0; for (const d of [2.3, 3.1, 4]) { const x = p.x + Math.sin(q) * d, z = p.z + Math.cos(q) * d; if (outside(x, z) < 2.4 && Math.abs(height(x, z) - p.y) < 1.8 && L.boxes.every(b => b === own || Math.abs(x - b.x) > b.hx + .35 || Math.abs(z - b.z) > b.hz + .35)) s++; else if (d < 3) return -9; } return s - .3 * Math.hypot(p.x + Math.sin(q) * 4 - L.start.x, p.z + Math.cos(q) * 4 - L.start.z) / 100; };
+    let q = 0, best = -99; for (let i = 0; i < 4; i++) { const v = room(i * Math.PI / 2); if (v > best) { best = v; q = i; } } p.r = q * Math.PI / 2; const nx = [0, 1, 0, -1][q], nz = [1, 0, -1, 0][q], top = p.y + 5.1;
+    if (best > 0) L.ladders.push({ x: p.x + nx * 1.74, z: p.z + nz * 1.74, nx, nz, y0: p.y, y1: top });
+    const rail = (x, z, hx, hz) => L.boxes.push({ x: p.x + x, z: p.z + z, hx, hz, y0: top, y1: top + .85, k: 'rail' });
+    for (let i = 0; i < 4; i++) { const ax = [0, 1, 0, -1][i] * 1.62, az = [1, 0, -1, 0][i] * 1.62, along = i % 2 ? [.07, 1.7] : [1.7, .07]; if (i !== q) rail(ax, az, ...along); else for (const s of [-1, 1]) i % 2 ? rail(ax, s * 1.16, .07, .52) : rail(s * 1.16, az, .52, .07); }
+  }
 
   // ---- fast look-ups ----
   const cells = Array.from({ length: CW * CH }, () => []);

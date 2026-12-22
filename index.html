@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Dacius Rage 4: A Brand New Day to Rage</title>
-<meta name="description" content="It has been Tuesday for a very long time. Take the outposts, call the champions, close the hole in the sky.">
+<meta name="description" content="It has been Tuesday for a very long time. Join the squad, take the last six hexes, close the hole in the sky.">
 <meta name="theme-color" content="#0d0618">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Dacius Rage 4">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/favicon-32.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -27,9 +27,11 @@
 <link rel="modulepreload" href="js/hud.js">
 <link rel="modulepreload" href="js/input.js">
 <link rel="modulepreload" href="js/layout.js">
+<link rel="modulepreload" href="js/loot.js">
 <link rel="modulepreload" href="js/main.js">
 <link rel="modulepreload" href="js/math.js">
 <link rel="modulepreload" href="js/models.js">
+<link rel="modulepreload" href="js/opening.js">
 <link rel="modulepreload" href="js/player.js">
 <link rel="modulepreload" href="js/save.js">
 <link rel="modulepreload" href="js/story.js">
@@ -41,12 +43,12 @@
 <canvas id="c"></canvas>
 <div id="hud" hidden>
   <div id="scope"></div><div id="goo"></div>
-  <div id="marks"></div><div id="dirs"></div>
+  <div id="marks"></div><div id="bubs"></div><div id="dirs"></div>
   <div id="cross"><i></i><i></i><i></i><i></i><b></b></div><div id="hm"><i></i><i></i><i></i><i></i></div>
   <div id="top"><div id="hexes"></div><div id="goalt"></div><div id="bar"><div class="track"><div id="barf"></div></div><span id="state"></span></div><div id="boss" hidden><div class="track"><div id="bossf"></div></div></div></div>
   <div id="radio"><img id="rface" alt=""><div><b id="rwho"></b><p id="rtext"></p></div></div>
-  <div id="hp"><div class="track"><div id="hpf"></div><div id="shf"></div></div></div>
-  <div id="gun"><img id="gunpic" alt=""><span id="ammo"></span><div class="track"><div id="heat"></div></div></div>
+  <div id="hp"><div class="track"><div id="hpf"></div><div id="shf"></div></div><div class="xp"><b id="lv">1</b><div class="track"><div id="xpf"></div></div></div></div>
+  <div id="gun"><img id="gunpic" alt=""><span id="ammo"></span><div class="track"><div id="heat"></div></div><small><span class="kk"><kbd>R</kbd> Reload</span><span id="autop" class="kk"><kbd>T</kbd> Auto</span></small></div>
   <div id="rage"><div id="rager"></div><img id="ragef" alt=""><kbd>F</kbd></div>
   <div id="banner"><b id="bt"></b><span id="bs"></span></div><div id="say"></div><div id="combo"></div><div id="pagen"></div>
   <div id="ultc"><img id="ultf" alt=""><div><span id="ultn"></span><b id="ultp"></b></div></div>
@@ -60,6 +62,9 @@
   <button data-b="dash" class="b dash" aria-label="Dash"><svg viewBox="0 0 48 48"><path d="m8 10 14 14L8 38M24 10l14 14-14 14" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <button data-b="aim" class="b aim" aria-label="Aim"><svg viewBox="0 0 48 48"><circle cx="20" cy="20" r="11" fill="none" stroke="#fff" stroke-width="5"/><path d="m29 29 11 11" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg></button>
   <button data-b="swap" class="b swap" aria-label="Swap gun"><img alt=""></button>
+  <button data-b="crouch" class="b crouch" aria-label="Crouch"><svg viewBox="0 0 48 48"><path d="M24 34 10 18h8V8h12v10h8z" fill="#fff"/><path d="M8 41h32" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg></button>
+  <button data-b="reload" class="b reload" aria-label="Reload"><svg viewBox="0 0 48 48"><path d="M38 24a14 14 0 1 1-5-10.7" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M36 3v14H22z" fill="#fff"/></svg></button>
+  <button data-b="auto" class="b auto" aria-label="Auto fire">AUTO</button>
   <button data-b="pause" class="b pause" aria-label="Pause"><svg viewBox="0 0 48 48"><path d="M16 11v26M32 11v26" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg></button>
 </div>
 <div id="ui"></div>

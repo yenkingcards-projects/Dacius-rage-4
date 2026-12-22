@@ -22,16 +22,18 @@ Runs every check side by side: map shapes, models, and a bot that plays all six 
 
 | File | What lives there |
 |---|---|
-| `js/data.js` | **Data:** guns, ducks, turrets, champions, difficulty, unlock order |
-| `js/story.js` | **Data:** every word: prologue, tales, radio lines, pages, ending |
+| `js/data.js` | **Data:** guns, ducks, turrets, champions, troops (`TROOPS`, `SQUADS`), level-up picks (`PERKS`, `xpNeed`), difficulty (`LEVELS`), unlock order |
+| `js/story.js` | **Data:** every word: opening film captions (`OPENING`), prologue, tales, radio lines, squad speech bubbles (`BARKS`), lore pages, ending |
+| `js/opening.js` | The animated opening film, drawn on a 2D canvas. `opening.at(n, seconds)` shows one moment |
+| `js/loot.js` | XP gems that ducks drop, levels inside a run, the pick of three |
 | `js/layout.js` | **Data + logic:** the six maps (path, turrets, waves), heights, boxes, rays, the map ducks walk by |
 | `js/world.js` | How each place looks (`LOOKS`), props, grass, gates, flags |
 | `js/gfx.js` | Renderer, sky and black hole, materials, post effects, `govern` (drops resolution before frames) |
 | `js/geo.js`, `js/models.js` | Shape kit and all models. One instanced draw per kind; walking is done in the vertex shader |
 | `js/game.js` | A run: points, waves, checkpoints, the hole, winning. States: push, crack, hold, shut; outpost 5 adds anchor and jump; 6 ends in the boss |
-| `js/player.js`, `js/guns.js` | Moving, aim help, shooting |
+| `js/player.js`, `js/guns.js` | Moving, crouch, ladders (`L.ladders`), guided look (`p.look`), aim help, shooting, reload. A gun at level 4 is gold (`gild`) |
 | `js/foes.js`, `js/turrets.js`, `js/boss.js` | The other side |
-| `js/crew.js`, `js/champs.js` | Your soldiers, Pim, the six ultimates |
+| `js/crew.js`, `js/champs.js` | Your squad (each troop has its own attack), their bubbles (`bark`, `all`), Pim, the Echo; the six ultimates |
 | `js/hud.js`, `js/ui.js`, `js/faces.js` | HUD, menus, pictures rendered from the models at start |
 | `js/input.js`, `js/audio.js`, `js/save.js`, `js/fx.js` | Touch, keys and pad; synthesised sound; save defaults; particles |
 | `js/bot.js` | The autopilot for tests. Not in the preload list on purpose |
@@ -39,6 +41,9 @@ Runs every check side by side: map shapes, models, and a bot that plays all six 
 
 ## Rules
 
+- Canon: the Sprawl is 60 hexes, six are left. Every day is Tuesday, so the sun never sets. Pim wants to find a favourite colour: it is the orange of a sunset. The Echo becomes a friend at the end and joins the squad (`S.seen.friend`).
+- Motion stays gentle: `S.set.steady` (on by default) turns off head bob, tilt and view kick. New camera moves must respect it.
+- Queen L is blonde and Thrillhouse is bald, in every game.
 - Every new `js/*.js` file needs a `modulepreload` line in `index.html`: it is also the offline file list.
 - New save fields need a default in `save.js`.
 - Ducks get bonked and pop into feathers. No gore, no swearing. Always "Wheresscuba".

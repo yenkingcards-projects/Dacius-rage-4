@@ -12,11 +12,11 @@ export class Guns {
   constructor(G) { this.G = G; this.b = []; geo = geo || { ball: SHOT_GEO.ball(), loaf: SHOT_GEO.loaf(), rocket: SHOT_GEO.rocket() }; const m = skin({ rough: .6 }); this.mat = m; this.m = {}; for (const k in geo) { this.m[k] = instanced(geo[k], m, 24); G.gfx.scene.add(this.m[k]); } this.o = new T.Object3D(); this.d = new T.Vector3(); this.r = new T.Vector3(); this.u = new T.Vector3(); }
   aim(p, spread) { const d = this.d.copy(p.fwd); if (spread > 0) { const a = rnd(0, 7), r = Math.sqrt(Math.random()) * spread; this.r.set(Math.cos(p.yaw), 0, -Math.sin(p.yaw)); this.u.crossVectors(this.r, d); d.addScaledVector(this.r, Math.cos(a) * r).addScaledVector(this.u, Math.sin(a) * r).normalize(); } return d; }
   fire(p, g) {
-    const G = this.G, d = g.d, ex = p.x, ey = p.y + p.eyeY, ez = p.z, up = G.dmgUp, t = p.tip; p.kickV += d.kick * 26 * (p.scope > .5 ? .7 : 1); p.slide = p.q.slide || 0; G.noise(p.x, p.z);
+    const G = this.G, d = g.d, ex = p.x, ey = p.y + p.eyeY, ez = p.z, up = G.dmgUp * (1 + p.up.dmg), t = p.tip; p.kickV += d.kick * 26 * (p.scope > .5 ? .7 : 1); p.slide = p.q.slide || 0; G.noise(p.x, p.z);
     sfx(g.k === 'gerald' ? 'gerald' : g.k === 'dunker' ? 'dunker' : g.k); if (g.k !== 'mixer') { G.gfx.flash.position.copy(t); G.gfx.flash.intensity = 26; G.gfx.flash.color.set(G.dmgUp > 1 ? '#ff6a2a' : '#ffb060'); G.fx.put(t.x, t.y, t.z, { c: '#ffb050', s: g.k === 'clapper' ? .7 : .34, s1: .1, life: .05, hot: 3 }); } p.shake = Math.min(1, p.shake + d.kick * 3.4); if (d.kick > .02) buzz(12);
     if (d.kind === 'ray') {
-      const n = d.pellets || 1, sp = d.spreadMax ? d.spread + (d.spreadMax - d.spread) * g.spin : d.scope ? d.spread * (1 - p.scope) : d.spread;
-      for (let i = 0; i < n; i++) { const v = this.aim(p, sp * (d.scope ? 1 : 1 - p.scope * .4)); this.ray(ex, ey, ez, v, g, g.dmg * up, i, t); }
+      const n = d.pellets || 1, sp = d.spreadMax ? d.spread + (d.spreadMax - d.spread) * g.spin : d.scope ? d.spread * (1 - p.scope) : d.spread, steady = 1 - p.cr * .4;
+      for (let i = 0; i < n; i++) { const v = this.aim(p, sp * steady * (d.scope ? 1 : 1 - p.scope * .4)); this.ray(ex, ey, ez, v, g, g.dmg * up, i, t); }
       if (d.clap) this.clap(p, g);
     } else if (d.kind === 'spray') {
       const c = PAINTS[Math.floor(G.t * 3) % 4]; for (let i = 0; i < 2; i++) { const v = this.aim(p, d.spread); this.b.push({ k: 'paint', x: t.x, y: t.y, z: t.z, vx: v.x * 30 + p.vx * .4, vy: v.y * 30 + 1, vz: v.z * 30 + p.vz * .4, g: 14, life: .62, dmg: g.dmg * up / 2, lv: g.lv, c, gun: g }); }
@@ -33,9 +33,9 @@ export class Guns {
     if (!d.pellets || i % 2) G.fx.streak(tip.x, tip.y, tip.z, ox + v.x * last, oy + v.y * last, oz + v.z * last, g.k === 'catseye' ? '#ff5a6a' : G.dmgUp > 1 ? '#ff5a1a' : '#ffc070', g.k === 'catseye' ? .035 : .014, g.k === 'catseye' ? .2 : .05);
   }
   land(h, dmg, v, g, o = {}) {
-    const G = this.G, d = g.d, hd = g.k === 'catseye' && g.lv > 3 ? 2 : 1;
-    if (h.f) { const m = h.head ? d.head : 1, r = G.foes.hurt(h.f, dmg * m, { head: h.head, vx: v.x, vz: v.z, shove: d.shove || (g.k === 'catseye' ? 4 : .5), mine: 1, x: h.x, y: h.y, z: h.z, rage: h.head ? hd : 1, burn: g.k === 'gerald' && g.lv > 3 && g.heat > .5 }); if (h.head && r !== 'plate' && g.k === 'catseye') g.ammo = Math.min(g.mag, g.ammo + 1); G.hud.mark(r === 'plate' ? 'no' : h.head ? 'head' : 'hit'); return r; }
-    if (h.u) { const r = G.turrets.hurt(h.u, dmg, { key: h.key, plate: h.plate, x: h.x, y: h.y, z: h.z, mine: 1 }); if (h.key && g.k === 'catseye' && r) g.ammo = Math.min(g.mag, g.ammo + 1); G.hud.mark(!r ? 'no' : h.key ? 'head' : h.plate ? 'no' : 'hit'); return r; }
+    const G = this.G, d = g.d, hd = g.k === 'catseye' && g.lv > 3 ? 2 : 1, mine = g.crew ? 0 : 1, up = 1 + (mine ? G.p.up.head : 0);
+    if (h.f) { const m = h.head ? d.head * up : 1, r = G.foes.hurt(h.f, dmg * m, { head: h.head, vx: v.x, vz: v.z, shove: d.shove || (g.k === 'catseye' ? 4 : .5), mine, x: h.x, y: h.y, z: h.z, rage: h.head ? hd : 1, burn: g.k === 'gerald' && g.lv > 3 && g.spin > .9 }); if (h.head && r !== 'plate' && g.k === 'catseye') g.ammo = Math.min(g.mag, g.ammo + 1); if (mine) G.hud.mark(r === 'plate' ? 'no' : h.head ? 'head' : 'hit'); return r; }
+    if (h.u) { const r = G.turrets.hurt(h.u, dmg * (h.key ? up : 1), { key: h.key, plate: h.plate, x: h.x, y: h.y, z: h.z, mine }); if (h.key && g.k === 'catseye' && r) g.ammo = Math.min(g.mag, g.ammo + 1); if (mine) G.hud.mark(!r ? 'no' : h.key ? 'head' : h.plate ? 'no' : 'hit'); return r; }
     if (h.m) { h.m.hit(dmg, h); G.hud.mark('head'); }
   }
   // the Clapper's thunderclap: shoves, and swats shots out of the air

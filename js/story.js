@@ -3,20 +3,44 @@
 // Who can talk: a champion id, 'queen', 'pim', 'quack' (Sir Quacksalot), 'count' (Count Honkula), 'echo'.
 export const WHO = { queen: 'Queen L', dacius: 'Dacius', twobeard: 'Twobeard', wheresscuba: 'Wheresscuba', barnold: 'Barnold', thrillhouse: 'Thrillhouse', bbear: 'BBear', pim: 'Pim', quack: 'Sir Quacksalot', count: 'Count Honkula', echo: '???' };
 
-export const PROLOGUE = [
-  ['queen', 'You must be the new hire. You are early. Or it is late. It has been hard to tell, lately.'],
-  ['queen', 'What day is it, dear?'],
-  ['you', 'Tuesday.'],
-  ['queen', 'Yes. It was Tuesday yesterday, too. And the day before that. I have made the same pot of soup four hundred times.'],
-  ['dacius', 'Morning. Who is this?'],
-  ['queen', 'He asks me that every Tuesday about somebody. But he has never asked it about YOU.'],
-  ['dacius', 'There is a thing out there called the Echo. It can only say what somebody already said. We had it round for supper. Well, it stood at the gate.'],
-  ['queen', 'It asked what was so funny, and it ran off. It was the best evening it ever had. So it is having it again. And again.'],
-  ['dacius', 'It put the ducks back on every outpost. It copied my Gerald. Forty times. Every one of those turrets is a nail, and it is holding Tuesday down.'],
-  ['queen', 'The champions have tried. The Echo has heard all of their fights. The turrets turn to where they are going to be.'],
-  ['queen', 'It has never heard you. Nobody wrote you down. You are the only new thing on the whole Sprawl.'],
-  ['dacius', 'So go be loud, rookie. Make a hole. When you do, I am coming through it.'],
+// The Sprawl is 60 hexes. The champions took 54 before the turrets learned to dodge them. The last six are this game.
+export const SPRAWL = 60, LEFT = 6;
+// The opening film (opening.js): [scene, seconds, words]
+export const OPENING = [
+  ['clock', 3.4, 'Good morning. It is Tuesday.'],
+  ['clock2', 3.6, 'Yesterday was Tuesday too.'],
+  ['clock3', 4.2, 'It has been Tuesday for four hundred days.'],
+  ['sun', 5.6, 'The sun gets this far down. Then it jumps back, and the same day starts again.'],
+  ['supper', 5.4, 'It began with a supper. The best one anybody ever had.'],
+  ['echo', 5.6, 'Something lonely was listening at the gate. It did not want that day to end.'],
+  ['map', 5.2, 'This is the Sprawl. Sixty hexes, and the ducks had every one.'],
+  ['map2', 5, 'We took back fifty-four.'],
+  ['six', 5.8, 'Six are left. Each one is a nail, holding Tuesday down.'],
+  ['end', 6.2, 'Take the last six and the whole Sprawl is ours. Then it can be tomorrow.'],
 ];
+export const PROLOGUE = [
+  ['queen', 'There you are. You are the new trooper. What day is it, dear?'],
+  ['you', 'Tuesday.'],
+  ['queen', 'It always is. I have made the same pot of soup four hundred times.'],
+  ['dacius', 'Morning. Who is this?'],
+  ['queen', 'He asks me that every Tuesday about somebody. He has never asked it about YOU.'],
+  ['dacius', 'Then listen up, rookie. Six hexes left. Every flag out there is a nail, and turrets guard every nail. They copied my Gerald. Forty times.'],
+  ['dacius', 'We champions cannot get near. The turrets have seen all our Tuesdays. They aim where we are going to be.'],
+  ['queen', 'But they have never seen you. You are the only new thing on the whole Sprawl.'],
+  ['dacius', 'So go with the squad and be loud. Make a gap, and I am coming through it.'],
+];
+// What the squad says out loud, in a bubble. By who, then by moment. 'any' fills the gaps.
+// start, kill, boom (turret down), rage, fight, many, cap, took, hole (the sky cracks), hole2 (it pulls), hold, win, down, up, thanks, heal, low, amp, turret, calm
+export const BARKS = {
+  any: { start: ['Same Tuesday, new rookie.'], fight: ['Here they come!', 'Ducks! Ducks everywhere!'], many: ['There are a LOT of them!'], cap: ['Stay on the flag!'], took: ['That one is ours!'], boom: ['Turret down!'], rage: ['Call the big one!'], down: ['Ow. Sitting down now.'], up: ['I am back!'], thanks: ['Thanks, rookie!'], low: ['Rookie, get behind something!'], amp: ['Break the speaker first!'], turret: ['It is looking at you! Move!'], calm: ['Quiet. I do not like quiet.'], hold: ['Hold the flag!'], win: ['WE DID IT!'], hole: ['What is THAT?'], hole2: ['It is pulling us in!'], kill: ['Got one!'], heal: ['Eat this!'] },
+  hooper: { start: ['Ball is life. Tuesday is not.'], kill: ['Swish!', 'Nothing but duck!', 'And one!'], boom: ['Posterised it!'], fight: ['Full court press!'], cap: ['Hold the paint!'], took: ['Our house now!'], hole: ['Who put a HOOP up there?!'], hole2: ['It took my ball! Not my BALL!'], hold: ['Fourth quarter, rookie!'], win: ['GAME! Shake hands, ducks.'], calm: ['Anybody want to shoot around?'], turret: ['It is guarding you! Cut left!'], down: ['That was a foul!'], up: ['Subbing back in!'] },
+  skater: { start: ['Four hundred Tuesdays and I still cannot land it.'], kill: ['Gnarly!', 'See you, bird!'], boom: ['Wrecked!'], fight: ['Drop in!'], cap: ['Grind it out!'], took: ['Sick. Ours.'], hole: ['Whoa. Whoa whoa WHOA!'], hole2: ['My board is going UP! Boards do not go up!'], hold: ['Dig your heels in!'], win: ['We just skated the END OF THE WORLD!'], calm: ['This would make a good bowl.'], down: ['Bailed. I bailed.'], up: ['Walk it off!'], turret: ['Kick push, rookie! MOVE!'] },
+  sniper: { start: ['The cats say hello.'], kill: ['Mew.', 'Nap time, duck.'], boom: ['Told you. The key.'], fight: ['I see them. I saw them on Monday. There was a Monday.'], cap: ['I will watch the back.'], took: ['Purr.'], hole: ['Every cat I own just sat up.'], hole2: ['Hats on. Hold on to a fence.'], hold: ['Do not look into it. It looks back.'], win: ['The cats are clapping. It is quiet, but it is clapping.'], calm: ['Something is watching us. It is not a duck.'], turret: ['Red light on you, rookie. Duck.'], down: ['Eight lives left.'], up: ['Landed on my feet.'] },
+  medic: { start: ['Everybody take a sandwich. EVERYBODY.'], kill: ['Sorry! Have a biscuit!'], heal: ['Open wide!', 'Snack incoming!', 'Chew, then fight!'], fight: ['Who is hurt? Who is HUNGRY?'], cap: ['I packed for this!'], took: ['Celebration crisps!'], hole: ['The sky needs a plaster!'], hole2: ['Not the SANDWICHES!'], hold: ['Crumbs do not fall up! Why are they falling UP?'], win: ['Pudding! Everybody gets pudding!'], low: ['Rookie! You are leaking! Come here!'], calm: ['Is it lunch? It is always nearly lunch.'], up: ['I healed me!'] },
+  bruiser: { start: ['Point me at one.'], kill: ['Bonk.', 'Good bonk.'], boom: ['It broke. I only leaned on it.'], fight: ['MY turn.'], cap: ['I am standing here. Nobody move me.'], took: ['Mine. Ours. Mine.'], hole: ['Can I punch it?'], hole2: ['I weigh a LOT and I am SLIDING!'], hold: ['Hold my hand. Tell nobody.'], win: ['I punched the sky and it closed.'], calm: ['I miss Wednesdays. I had yoga.'], down: ['Floor is comfy.'], up: ['Nap over.'], turret: ['Get behind me, rookie!'] },
+  balloon: { start: ['I filled two hundred balloons. Again.'], kill: ['Splash!', 'Soggy duck!'], boom: ['Short circuit!'], fight: ['Water you waiting for?'], cap: ['Rain check? No! Rain NOW!'], took: ['Party on point!'], hole: ['Is it somebody\'s birthday up there?'], hole2: ['My balloons have never wanted to go up MORE!'], hold: ['Do NOT let go of the string!'], win: ['Best birthday ever! Whose was it?'], calm: ['I drew a face on this one. I cannot throw him.'], down: ['Popped.'], up: ['Refilled!'] },
+  echo: { start: ['...good morning... what happens next?'], kill: ['...sorry, duck...', '...bonk... I like bonk...'], fight: ['...I know these ones. They are nice. Bonk them softly...'], took: ['...ours... I never said ours before...'], hole: ['...that one is old. I left it open. Sorry...'], hole2: ['...I will hold your coat...'], win: ['...again? No. Next...'], calm: ['...is it always this quiet when you are not alone?...'], down: ['...ow. That was new...'], up: ['...I came back. I do that...'], thanks: ['...you came back for me...'] },
+};
 
 // Each outpost. day: the card at the start. radio: [cue, who, line]; cues are fired by mission.js.
 export const TALES = [
@@ -29,6 +53,8 @@ export const TALES = [
       ['dacius', 'There is a wind-up key on the back. Get round behind and hit that.'],
     ],
     radio: [
+      ['echo', 'echo', '...who is that one... that one is not in it...'],
+      ['echo', 'queen', 'Did you see somebody by the trees? Tall? Do not shoot, dear. I do not think that it came to fight.'],
       ['start', 'queen', 'Stay behind things, dear. It turns slower than you run.'],
       ['turret', 'dacius', 'See it glow? It is winding up. Get something solid in front of you.'],
       ['capA', 'dacius', 'Ha! Hear that? It works for us now.'],
@@ -44,7 +70,10 @@ export const TALES = [
       ['you', 'You are a duck.'],
       ['pim', 'I am Pim. I was a scout, second class. I used to like peas. We all like peas. Then somebody hit me with a basketball, and I looked at a pea, and I thought: no.'],
       ['queen', 'He has come loose. Oh, well done, Pim.'],
-      ['pim', 'I think that I am about to have a favourite colour. May I come with you until it happens?'],
+      ['pim', 'I want to know my favourite colour. I have tried all the ones that there are. It is none of them.'],
+      ['pim', 'Then I heard that when a day ends, the sun goes down, and it does a colour. A whole sky of it. I have never seen one. It is always Tuesday, and the sun never sets.'],
+      ['queen', 'Oh, Pim. No. I suppose you have not.'],
+      ['pim', 'I think that one is mine. May I come with you until it happens?'],
       ['twobeard', 'He can carry the salt.'],
     ] },
   { day: 'TUESDAY', place: 'Bolt Flats', kind: 'Bolts outpost',
@@ -52,9 +81,12 @@ export const TALES = [
       ['twobeard', 'Bolt Flats. Everything that ever broke down ended up here. I come for the quiet.'],
       ['queen', 'They have dragged an Amp Stack out there. While it is playing, those turrets do not get hurt. Not even a little.'],
       ['twobeard', 'So turn the music off.'],
-      ['pim', 'Is it brown? It might be brown. No. It is not brown.'],
+      ['pim', 'Look how low the sun gets out here! It is nearly doing it! Go on. Go ON.'],
+      ['pim', 'It went back up. It always goes back up.'],
     ],
     radio: [
+      ['echo', 'echo', '...you were here yesterday... no... you were not...'],
+      ['echo', 'twobeard', 'It is just standing there. Like a kid outside a party.'],
       ['start', 'twobeard', 'The big round ones are Clap Cannons. They thump the ground. Jump.'],
       ['amp', 'twobeard', 'That hum is the Amp Stack. Purple wires. Break it first.'],
       ['ampdown', 'twobeard', 'And that is why I prefer acoustic.'],
@@ -80,10 +112,12 @@ export const TALES = [
       ['count', 'I am ze only vun who stays avake. All ze others stop at night. Tonight, zey did not stop. I do not care for it.'],
     ],
     radio: [
+      ['echo', 'echo', '...he said is anybody there... I said it back... it was all I had...'],
+      ['echo', 'count', 'It vaved! Rookie, it VAVED at me!'],
       ['start', 'wheresscuba', 'Green line on you means it is thinking. Get behind a wall before it finishes.'],
       ['capA', 'count', 'I can see you from up here! You are doing very vell! I am vaving!'],
       ['rage', 'wheresscuba', 'You got their attention. I have got their password. Call it.'],
-      ['capB', 'pim', 'It is so dark. Is dark a colour? I do not think that mine is dark.'],
+      ['capB', 'pim', 'It is stuck at four in the morning up here. That is the wrong end of the day. Mine is at the other end.'],
       ['flag', 'count', 'Ze sky has a hole in it. I have been avake for a very long time and zat is new.'],
       ['hold', 'echo', '...is anybody else still here...'],
       ['holdB', 'count', 'Yes! I am here! I am alvays here! Who said zat?'],
@@ -103,6 +137,8 @@ export const TALES = [
       ['queen', 'Watch the sky, dear. Drakes up top, and Firework Racks behind the smoke. When you see a ring on the ground, do not stand in it.'],
     ],
     radio: [
+      ['echo', 'echo', '...it smells like the supper...'],
+      ['echo', 'barnold', 'That fella by the smoke looks hungry. I will leave a plate out.'],
       ['start', 'barnold', 'Rings on the ground are rockets coming down. Walk, do not freeze.'],
       ['paint', 'barnold', 'That is only paint. It washes out. It does make you slow, though.'],
       ['capA', 'quack', 'Victory! I helped! I was behind a barrel, helping!'],
@@ -126,9 +162,11 @@ export const TALES = [
       ['thrillhouse', 'The last one. I read up on it. The grass where he sat is still warm.'],
       ['dacius', 'Everything it has got is up there. Every kind of turret. Every kind of duck.'],
       ['thrillhouse', 'You will not be short of company, though. I have been making friends.'],
-      ['pim', 'I would like to say something in case I do not get to later. It is not green either.'],
+      ['pim', 'I would like to say something, in case I do not get to later. If the sun goes down and I am not here, look at it for me. Then tell me what it was called.'],
     ],
     radio: [
+      ['echo', 'echo', '...do not take the last one... please... then it is over...'],
+      ['echo', 'thrillhouse', 'It is scared of endings. I know kids like that. I was one.'],
       ['start', 'thrillhouse', 'Take it a piece at a time. It is only a big Tuesday.'],
       ['amp', 'twobeard', 'Another Amp Stack. You know what to do about the music.'],
       ['capA', 'dacius', 'Go, go, go! They are turning the wrong way! They still think you are ME!'],
@@ -177,13 +215,22 @@ export const TALES = [
       ['queen', 'Nobody has ever said that to me in that voice before.'],
       ['dacius', 'We do not know. That is the good bit.'],
       ['pim', 'Rookie? I had a dream that I was all of them. And then somebody bonked me, but gently.'],
-      ['pim', 'Oh. Look at that. Look at the sky. What is that one called?'],
+      ['pim', 'Oh. Look. The sun is going down. It is not stopping. Look what it is DOING.'],
+      ['pim', 'What is that one called?'],
       ['you', 'Orange.'],
-      ['pim', 'It is that one. It is orange. That is mine.'],
+      ['pim', 'Orange. It is orange. It was at the end the whole time.'],
+      ['echo', 'I kept stopping it just before that bit. I did not know that there was a bit. I am sorry, Pim.'],
+      ['pim', 'You can share it. It is very big.'],
+      ['queen', 'There is a seventh chair, and an eighth plate, and the soup is hot. What do we call you, love?'],
+      ['echo', 'Nobody ever asked. Echo. I would like to be Echo. Is that all right?'],
+      ['dacius', 'Welcome to the squad, Echo. Can you carry a drum kit?'],
     ] },
 ];
 export const ENDING = { day: 'WEDNESDAY', lines: [
   ['queen', 'I am not making soup today. I have no idea what I am making.'],
+  ['echo', 'I looked out of the window and I did not know what I would see. I looked nine times. It was different every time.'],
+  ['pim', 'Me and Echo are going to watch the sun go down again tonight. It does it EVERY day, rookie. Every single day. For free.'],
+  ['dacius', 'Sixty hexes. The whole Sprawl. All ours, and nobody nailing it down.'],
   ['dacius', 'Somebody new did the hiring, by the way. We found your letter. It is in purple crayon.'],
   ['queen', 'It says: "THIS ONE. nobody has written this one down yet. you should."'],
 ] };
@@ -213,4 +260,4 @@ export const PAGES = [
 // Painted on boards around the outposts. The Echo's idea of posters.
 export const SIGNS = ['QUACK', 'TODAY IS\nTUESDAY', 'SAME AS\nYESTERDAY', 'YOU ARE\nHERE\nAGAIN', 'ONE POND\nONE QUACK', 'PEAS', 'NO NEW\nIDEAS', 'TELL IT\nAGAIN'];
 // Said by whichever duck feels like it.
-export const TIPS = ['Turrets turn slower than you run.', 'Hit the glowing key on the back of a turret.', 'Turrets on a point you take will fight for you.', 'Your Rage never drains. Save the champion for the hard bit.', 'Ducks run to bread. They cannot help it.', 'Knights only cover the front.', 'Clap waves roll along the ground. Jump.', 'In the light gravity a dash goes a long way.'];
+export const TIPS = ['Crouch behind a crate and most shots go over you.', 'Towers have a yellow ladder. The view is good, and so is the aim.', 'IMMUNE means there is a speaker nearby. Break it.', 'Stand by a teammate who is down and they get up faster.', 'Turrets turn slower than you run.', 'Hit the glowing key on the back of a turret.', 'Turrets on a point you take will fight for you.', 'Your Rage never drains. Save the champion for the hard bit.', 'Ducks run to bread. They cannot help it.', 'Knights only cover the front.', 'Clap waves roll along the ground. Jump.', 'In the light gravity a dash goes a long way.'];

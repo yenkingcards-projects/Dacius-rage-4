@@ -1,12 +1,19 @@
-<!doctype html><meta charset="utf-8"><title>App icon</title><!-- draws icons/*.png: tools/icons.sh photographs this page -->
-<style>html,body{margin:0;background:#0d0618;overflow:hidden}#c{position:fixed;left:-999px;width:64px;height:64px}#i{width:512px;height:512px;display:block}</style>
-<canvas id="c"></canvas><canvas id="i" width="512" height="512"></canvas>
-<script type="module">
-import { Gfx } from '../js/gfx.js'; import { shoot, FACE } from '../js/faces.js'; import { LOOKS } from '../js/world.js';
-const m = new URLSearchParams(location.search).has('m'), g = new Gfx(document.querySelector('#c'), 1); try { g.light(LOOKS[0]); } catch (e) { console.warn(e); } shoot(g);
-const x = document.querySelector('#i').getContext('2d'), bg = x.createLinearGradient(0, 0, 0, 512); bg.addColorStop(0, '#2a0f5c'); bg.addColorStop(.6, '#7a2456'); bg.addColorStop(1, '#ff8a3a'); x.fillStyle = bg; x.fillRect(0, 0, 512, 512);
-const k = m ? .78 : 1; x.translate(256, 256); x.scale(k, k);
-const disc = (front) => { x.save(); x.rotate(-.22); x.scale(1, .26); x.beginPath(); x.arc(0, 0, 214, front ? 0 : Math.PI, front ? Math.PI : Math.PI * 2); x.lineWidth = 58; x.strokeStyle = '#ffd9a0'; x.shadowColor = '#ff9a4a'; x.shadowBlur = 40; x.stroke(); x.lineWidth = 20; x.strokeStyle = '#fff6e0'; x.stroke(); x.restore(); };
-x.save(); x.translate(0, -52); disc(0); x.shadowColor = '#c080ff'; x.shadowBlur = 70; x.fillStyle = '#05010c'; x.beginPath(); x.arc(0, 0, 138, 0, 7); x.fill(); x.lineWidth = 12; x.strokeStyle = '#ffe9c8'; x.stroke(); disc(1); x.restore();
-const im = new Image(); im.onload = () => { x.shadowColor = '#0d0618'; x.shadowBlur = 0; for (let a = 0; a < 16; a++) { x.shadowOffsetX = Math.cos(a * .3927) * 9; x.shadowOffsetY = Math.sin(a * .3927) * 9; x.drawImage(im, -200, m ? -80 : -134, 400, 400); } document.title = 'ready'; }; im.src = FACE.dacius;
-</script>
+<!doctype html><meta charset="utf-8"><title>ready</title><!-- draws icons/*.png: tools/icons.sh photographs this page. Dacius in front of the black hole, as a punk sticker. ?m = more room round the edge -->
+<style>html,body{margin:0;background:#0d0618;overflow:hidden}svg{width:512px;height:512px;display:block}</style>
+<svg viewBox="0 0 512 512"><defs><pattern id="d" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="13" cy="13" r="6.500" fill="#c8145e"/></pattern><pattern id="c" width="36" height="36" patternUnits="userSpaceOnUse"><rect width="36" height="36" fill="#fff"/><path d="M0 0h18v18H0zM18 18h18v18H18z" fill="#12081e"/></pattern><clipPath id="f"><path d="M0 252h512v260H0z"/></clipPath><clipPath id="b"><path d="M0 0h512v252H0z"/></clipPath></defs>
+<rect width="512" height="512" fill="#ff2e7e"/><rect width="512" height="512" fill="url(#d)" opacity=".75"/>
+<g id="all" stroke="#12081e" stroke-linejoin="round" stroke-linecap="round">
+<g id="rays" fill="#ffd02a" stroke-width="10"></g>
+<g transform="rotate(-14 256 226)"><g clip-path="url(#b)"><ellipse cx="256" cy="236" rx="236" ry="66" fill="none" stroke-width="66"/><ellipse cx="256" cy="236" rx="236" ry="66" fill="none" stroke="url(#c)" stroke-width="44"/></g></g>
+<circle cx="256" cy="216" r="164" fill="#12081e" stroke="#12081e" stroke-width="34"/><circle cx="256" cy="216" r="164" fill="#12081e" stroke="#2ad0ff" stroke-width="15"/>
+<path d="M256 96a120 120 0 0 1 116 92M150 270a120 120 0 0 1-8-92" fill="none" stroke="#7a2ae0" stroke-width="13"/>
+<g transform="rotate(-14 256 226)"><g clip-path="url(#f)"><ellipse cx="256" cy="236" rx="236" ry="66" fill="none" stroke-width="66"/><ellipse cx="256" cy="236" rx="236" ry="66" fill="none" stroke="url(#c)" stroke-width="44"/></g></g>
+<!-- Dacius -->
+<g stroke-width="15"><path d="M96 530c4-74 52-104 116-112h88c64 8 112 38 116 112z" fill="#d8281e"/><path d="M206 414l50 46 50-46 14 30-64 62-64-62z" fill="#12081e" stroke-width="8"/>
+<path d="M152 262c-34-6-38 58 4 62zM360 262c34-6 38 58-4 62z" fill="#f0a880"/>
+<path d="M150 208c0-70 212-70 212 0v96c0 78-52 124-106 124s-106-46-106-124z" fill="#f4b48c"/>
+<path d="M150 296c14 26 30 34 52 30 30-14 78-14 108 0 22 4 38-4 52-30v12c0 76-52 120-106 120s-106-44-106-120z" fill="#b0705a" stroke-width="10"/>
+<path d="M136 236c-16-34-10-70 8-92l-14-34 44 14 8-46 36 32 26-50 28 44 40-38 8 48 46-22-12 46c22 24 30 62 14 98-14-10-20-28-24-46-56 14-130 16-180-2-4 20-14 38-28 48z" fill="#2a1610"/><path d="M178 146l22-26M238 126l12-32M300 132l24-26" stroke="#ff2e7e" stroke-width="13"/>
+<path d="M178 226l56 20M334 226l-56 20" stroke-width="19"/><ellipse cx="212" cy="270" rx="21" ry="23" fill="#fff" stroke-width="9"/><ellipse cx="300" cy="270" rx="21" ry="23" fill="#fff" stroke-width="9"/><circle cx="217" cy="273" r="9" fill="#12081e" stroke="none"/><circle cx="295" cy="273" r="9" fill="#12081e" stroke="none"/>
+<path d="M196 342c36-16 84-16 120 0-4 44-28 60-60 60s-56-16-60-60z" fill="#8a1430" stroke-width="11"/><path d="M206 344c32-11 68-11 100 0l-4 17c-30-8-62-8-92 0z" fill="#fff" stroke="none"/><path d="M232 392c14-14 34-14 48 0-14 9-34 9-48 0z" fill="#ff5a8a" stroke="none"/></g></g></svg>
+<script>let s = ''; for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283, p = (r, q) => (256 + Math.cos(a + q) * r).toFixed(1) + ' ' + (222 + Math.sin(a + q) * r).toFixed(1); s += `<path d="M${p(150, -.13)}L${p(420, -.16)}L${p(420, .16)}L${p(150, .13)}z"/>`; } document.getElementById('rays').innerHTML = s; if (location.search === '?m') document.getElementById('all').setAttribute('transform', 'translate(256 256) scale(.8) translate(-256 -256)');</script>
