@@ -35,7 +35,7 @@ Runs every check side by side: map shapes, models, and a bot that plays all six 
 | `js/hud.js`, `js/ui.js`, `js/faces.js` | HUD, menus, pictures rendered from the models at start |
 | `js/input.js`, `js/audio.js`, `js/save.js`, `js/fx.js` | Touch, keys and pad; synthesised sound; save defaults; particles |
 | `js/bot.js` | The autopilot for tests. Not in the preload list on purpose |
-| `sw.js` | Offline copy. Saves every file `index.html` names. Needs one Last-Modified date per deploy, as GitHub Pages gives |
+| `sw.js` | Offline copy. Saves every file `index.html` names. Needs every file of a deploy dated within 45 seconds, as GitHub Pages does |
 
 ## Rules
 

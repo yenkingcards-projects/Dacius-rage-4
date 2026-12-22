@@ -1,8 +1,8 @@
 // Does it play with no signal? Opens the game once in a fresh Chrome, stops the server, opens it again and starts an outpost.
 import http from 'node:http'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { spawn } from 'node:child_process';
 const ROOT = path.join(import.meta.dirname, '..'), MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', webmanifest: 'application/manifest+json' }, wait = ms => new Promise(r => setTimeout(r, ms)), socks = new Set(); let bytes = 0;
-const srv = http.createServer((q, r) => { const p = path.join(ROOT, decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/\/$/, '/index.html')); if (!p.startsWith(ROOT) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } const b = fs.readFileSync(p); bytes += b.length; r.writeHead(200, { 'content-type': MIME[p.split('.').pop()] || 'text/plain', 'last-modified': 'Tue, 01 Dec 2026 07:00:00 GMT', 'cache-control': 'max-age=0' }); r.end(q.method === 'HEAD' ? undefined : b); });
-srv.on('connection', s => { socks.add(s); s.on('close', () => socks.delete(s)); }); await new Promise(r => srv.listen(0, r)); const url = `http://localhost:${srv.address().port}/?debug&sw&q=0`;
+const srv = http.createServer((q, r) => { const p = path.join(ROOT, decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/\/$/, '/index.html')); if (!p.startsWith(ROOT) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } const b = fs.readFileSync(p); bytes += b.length; r.writeHead(200, { 'content-type': MIME[p.split('.').pop()] || 'text/plain', 'last-modified': `Tue, 01 Dec 2026 07:00:0${p.length % 7} GMT`, 'cache-control': 'max-age=0' }); r.end(q.method === 'HEAD' ? undefined : b); });
+srv.on('connection', s => { socks.add(s); s.on('close', () => socks.delete(s)); }); await new Promise(r => srv.listen(0, r)); const url = `http://localhost:${srv.address().port}/?debug&sw&q=0`.replace('localhost', 'dr4.localhost');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dr4-')), ch = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', '--user-data-dir=' + dir, '--remote-debugging-port=0', '--window-size=812,375', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
 let ok = false; const kill = setTimeout(() => { console.log('timed out'); ch.kill(); process.exit(1); }, 55000);
 try {
@@ -14,6 +14,6 @@ try {
   console.log('first visit: boots', !!up, '| files saved', n, '| sent', Math.round(bytes / 1024) + ' KB before compression (page alone ' + Math.round(first / 1024) + ' KB)');
   const sent = bytes; await send('Page.reload'); await wait(500); await until('!!window.__ && !!document.querySelector(".scr")'); console.log('second visit sent', bytes - sent, 'bytes of files');
   srv.close(); for (const s of socks) s.destroy(); await send('Page.reload'); await wait(500); const off = await until('!!window.__ && !!document.querySelector(".scr")'); await js('__.play(0)'); await js('__.sim(5)'); await wait(1500); const t = await js('__.G && __.G.t');
-  console.log('no signal: boots', !!off, '| outpost runs', t > 5, '| errors', errs.length, errs.slice(0, 3)); ok = up && n > 20 && off && t > 5;
+  console.log('no signal: boots', !!off, '| outpost runs', t > 5, '| errors', errs.length, errs.slice(0, 3)); ok = up && n > 30 && off && t > 5;
 } finally { clearTimeout(kill); ch.kill(); srv.close(); await wait(400); fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5 }); }
 console.log(ok ? 'all good' : 'BROKEN'); process.exit(ok ? 0 : 1);
