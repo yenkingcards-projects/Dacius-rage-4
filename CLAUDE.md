@@ -1,0 +1,49 @@
+# CLAUDE.md: Dacius Rage 4, A Brand New Day to Rage
+
+A story-driven first person shooter, phone first, played as an installed web app. Plain ES modules + a vendored three.js (WebGL2). **No build step, no npm at run time.** Edit a file, reload.
+
+**Read first:** `docs/PLAN.md` (the loop, the world bible, the story). Menus follow the first game's `DESIGN.md`: one job per screen, pictures first, few words, one gold button, no scrolling at 1280x720 or 812x375, touch targets 44px or more.
+
+## Run and test
+
+```bash
+python3 tools/serve.py 8646
+```
+
+Open http://localhost:8646/?debug (this server never caches). Address options: `n=0..5` outpost, `at=0..3` point (3 = the sky event or the boss), `kit=gerald,clapper`, `champ=twobeard`, `god`, `rage`, `bot` (plays itself, never pauses), `q=0..2` picture quality, `sw` (offline worker on localhost). In the console `__` has `G` (the run), `g` (graphics), `S` (save), `play(n)`, `win()`, `sim(seconds)` and `stop = 1` (freeze).
+
+```bash
+bash test/all.sh
+```
+
+Runs every check side by side: map shapes, models, and a bot that plays all six outposts to the end. `node test/offline.mjs` checks it plays with the server off. `docs/view.html` looks at any model or place.
+
+## File map
+
+| File | What lives there |
+|---|---|
+| `js/data.js` | **Data:** guns, ducks, turrets, champions, difficulty, unlock order |
+| `js/story.js` | **Data:** every word: prologue, tales, radio lines, pages, ending |
+| `js/layout.js` | **Data + logic:** the six maps (path, turrets, waves), heights, boxes, rays, the map ducks walk by |
+| `js/world.js` | How each place looks (`LOOKS`), props, grass, gates, flags |
+| `js/gfx.js` | Renderer, sky and black hole, materials, post effects, `govern` (drops resolution before frames) |
+| `js/geo.js`, `js/models.js` | Shape kit and all models. One instanced draw per kind; walking is done in the vertex shader |
+| `js/game.js` | A run: points, waves, checkpoints, the hole, winning. States: push, crack, hold, shut; outpost 5 adds anchor and jump; 6 ends in the boss |
+| `js/player.js`, `js/guns.js` | Moving, aim help, shooting |
+| `js/foes.js`, `js/turrets.js`, `js/boss.js` | The other side |
+| `js/crew.js`, `js/champs.js` | Your soldiers, Pim, the six ultimates |
+| `js/hud.js`, `js/ui.js`, `js/faces.js` | HUD, menus, pictures rendered from the models at start |
+| `js/input.js`, `js/audio.js`, `js/save.js`, `js/fx.js` | Touch, keys and pad; synthesised sound; save defaults; particles |
+| `js/bot.js` | The autopilot for tests. Not in the preload list on purpose |
+| `sw.js` | Offline copy. Saves every file `index.html` names. Needs one Last-Modified date per deploy, as GitHub Pages gives |
+
+## Rules
+
+- Every new `js/*.js` file needs a `modulepreload` line in `index.html`: it is also the offline file list.
+- New save fields need a default in `save.js`.
+- Ducks get bonked and pop into feathers. No gore, no swearing. Always "Wheresscuba".
+- No system emoji, no long dashes in game text, no names or signs on buildings (free-standing boards are fine).
+- Every turret attack is shown before it lands and can be dodged at walking speed. At most two turrets fire at the player at once.
+- A champion's ultimate is the big swing: it should turn a losing point.
+- three.js is built from `tools/three-entry.js` with esbuild; `T` only has what that file names.
+- App icons: `bash tools/icons.sh`.

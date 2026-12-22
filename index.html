@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Dacius Rage 4: A Brand New Day to Rage</title>
+<meta name="description" content="It has been Tuesday for a very long time. Take the outposts, call the champions, close the hole in the sky.">
+<meta name="theme-color" content="#0d0618">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Dacius Rage 4">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/favicon-32.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/style.css">
+<link rel="modulepreload" href="lib/three.min.js">
+<link rel="modulepreload" href="js/audio.js">
+<link rel="modulepreload" href="js/boss.js">
+<link rel="modulepreload" href="js/champs.js">
+<link rel="modulepreload" href="js/crew.js">
+<link rel="modulepreload" href="js/data.js">
+<link rel="modulepreload" href="js/faces.js">
+<link rel="modulepreload" href="js/foes.js">
+<link rel="modulepreload" href="js/fx.js">
+<link rel="modulepreload" href="js/game.js">
+<link rel="modulepreload" href="js/geo.js">
+<link rel="modulepreload" href="js/gfx.js">
+<link rel="modulepreload" href="js/guns.js">
+<link rel="modulepreload" href="js/hud.js">
+<link rel="modulepreload" href="js/input.js">
+<link rel="modulepreload" href="js/layout.js">
+<link rel="modulepreload" href="js/main.js">
+<link rel="modulepreload" href="js/math.js">
+<link rel="modulepreload" href="js/models.js">
+<link rel="modulepreload" href="js/player.js">
+<link rel="modulepreload" href="js/save.js">
+<link rel="modulepreload" href="js/story.js">
+<link rel="modulepreload" href="js/turrets.js">
+<link rel="modulepreload" href="js/ui.js">
+<link rel="modulepreload" href="js/world.js">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud" hidden>
+  <div id="scope"></div><div id="goo"></div>
+  <div id="marks"></div><div id="dirs"></div>
+  <div id="cross"><i></i><i></i><i></i><i></i><b></b></div><div id="hm"><i></i><i></i><i></i><i></i></div>
+  <div id="top"><div id="hexes"></div><div id="goalt"></div><div id="bar"><div class="track"><div id="barf"></div></div><span id="state"></span></div><div id="boss" hidden><div class="track"><div id="bossf"></div></div></div></div>
+  <div id="radio"><img id="rface" alt=""><div><b id="rwho"></b><p id="rtext"></p></div></div>
+  <div id="hp"><div class="track"><div id="hpf"></div><div id="shf"></div></div></div>
+  <div id="gun"><img id="gunpic" alt=""><span id="ammo"></span><div class="track"><div id="heat"></div></div></div>
+  <div id="rage"><div id="rager"></div><img id="ragef" alt=""><kbd>F</kbd></div>
+  <div id="banner"><b id="bt"></b><span id="bs"></span></div><div id="say"></div><div id="combo"></div><div id="pagen"></div>
+  <div id="ultc"><img id="ultf" alt=""><div><span id="ultn"></span><b id="ultp"></b></div></div>
+  <div id="fail"><b>TUESDAY, AGAIN</b></div><div id="flash"></div><i id="dashr"></i>
+</div>
+<div id="pad" hidden>
+  <div id="joy"><i></i></div>
+  <button data-b="fire" class="b fire" aria-label="Fire"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="13" fill="none" stroke="#fff" stroke-width="4"/><path d="M24 4v12M24 32v12M4 24h12M32 24h12" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></button>
+  <button data-b="ult" class="b ult" aria-label="Call champion"><img alt=""></button>
+  <button data-b="jump" class="b jump" aria-label="Jump"><svg viewBox="0 0 48 48"><path d="M24 8 10 24h8v14h12V24h8z" fill="#fff"/></svg></button>
+  <button data-b="dash" class="b dash" aria-label="Dash"><svg viewBox="0 0 48 48"><path d="m8 10 14 14L8 38M24 10l14 14-14 14" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button data-b="aim" class="b aim" aria-label="Aim"><svg viewBox="0 0 48 48"><circle cx="20" cy="20" r="11" fill="none" stroke="#fff" stroke-width="5"/><path d="m29 29 11 11" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg></button>
+  <button data-b="swap" class="b swap" aria-label="Swap gun"><img alt=""></button>
+  <button data-b="pause" class="b pause" aria-label="Pause"><svg viewBox="0 0 48 48"><path d="M16 11v26M32 11v26" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg></button>
+</div>
+<div id="ui"></div>
+<div id="turn"><svg viewBox="0 0 96 96"><rect x="30" y="8" width="36" height="64" rx="7" fill="none" stroke="#ffd04a" stroke-width="6"/><path d="M18 78c18 14 42 14 60 0m0 0-3-13m3 13-13 2" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Turn your phone sideways</b></div>
+<div id="load"><b>DACIUS RAGE 4</b><i><u></u></i></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><title>Look at an outpost</title><style>html,body{margin:0;background:#000;overflow:hidden}canvas{width:100vw;height:100vh;display:block}</style><canvas id="c"></canvas>
+<script type="module">
+// Look around an outpost without playing: ?n=0..5&x=&z=&yaw=&pitch=&hole=0.2
+import { Gfx, U, SKY, T, skin } from '../js/gfx.js'; import { buildLayout } from '../js/layout.js'; import { World, LOOKS } from '../js/world.js'; import * as M from '../js/models.js'; import { instanced } from '../js/gfx.js';
+const q = new URLSearchParams(location.search), n = +(q.get('n') || 0), g = new Gfx(document.getElementById('c'), +(q.get('q') || 2)), L = buildLayout(n), w = new World(g, L, LOOKS[n]); g.light(LOOKS[n]);
+const p = L.points[+(q.get('p') || 0)], x = q.has('x') ? +q.get('x') : p.x, z = q.has('z') ? +q.get('z') : p.z + p.r; g.cam.position.set(x, L.floor(x, z, 99) + 1.7 + +(q.get('up') || 0), z); g.cam.rotation.set(+(q.get('pitch') || 0), +(q.get('yaw') || 0), 0);
+const row = (o, rig, dz) => Object.keys(o).forEach((k, i) => { const m = instanced(o[k](), skin({ rig }), 1, true, true), d = new T.Object3D(); const X = x - 4.5 + i * 1.7, Z = z - dz; d.position.set(X, L.floor(X, Z, 99), Z); d.rotation.y = rig === 3 ? 0 : Math.PI + .4; d.updateMatrix(); m.setMatrixAt(0, d.matrix); m.count = 1; if (rig === 3) m.geometry.attributes.iA.setX(0, 2.7 + i * .4); g.scene.add(m); });
+if (q.has('cast')) { row(M.DUCK_GEO, 1, 5); row(M.PEOPLE, 2, 8); row(M.TURRET_GEO, 3, 11); }
+if (q.has('hole')) { SKY.uHs.value = +q.get('hole'); SKY.uHd.value.set(0, .45, -1).normalize(); } if (q.has('crack')) { SKY.uCrack.value = +q.get('crack'); SKY.uHd.value.set(0, .45, -1).normalize(); } if (q.has('pull')) U.uHole.value.set(p.x, 60, p.z, +q.get('pull'));
+g.cam.updateMatrixWorld(); let t = 0; const f = () => { U.uTime.value = t += .016; w.update(.016, g.cam.position); g.render(g.cam.position); window.__i = { ...g.r.info.render, prog: g.r.info.programs.length }; requestAnimationFrame(f); }; f(); addEventListener('resize', () => g.size()); window.__g = g;
+</script>

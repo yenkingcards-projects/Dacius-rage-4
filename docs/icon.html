@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><title>App icon</title><!-- draws icons/*.png: tools/icons.sh photographs this page -->
+<style>html,body{margin:0;background:#0d0618;overflow:hidden}#c{position:fixed;left:-999px;width:64px;height:64px}#i{width:512px;height:512px;display:block}</style>
+<canvas id="c"></canvas><canvas id="i" width="512" height="512"></canvas>
+<script type="module">
+import { Gfx } from '../js/gfx.js'; import { shoot, FACE } from '../js/faces.js'; import { LOOKS } from '../js/world.js';
+const m = new URLSearchParams(location.search).has('m'), g = new Gfx(document.querySelector('#c'), 1); try { g.light(LOOKS[0]); } catch (e) { console.warn(e); } shoot(g);
+const x = document.querySelector('#i').getContext('2d'), bg = x.createLinearGradient(0, 0, 0, 512); bg.addColorStop(0, '#2a0f5c'); bg.addColorStop(.6, '#7a2456'); bg.addColorStop(1, '#ff8a3a'); x.fillStyle = bg; x.fillRect(0, 0, 512, 512);
+const k = m ? .78 : 1; x.translate(256, 256); x.scale(k, k);
+const disc = (front) => { x.save(); x.rotate(-.22); x.scale(1, .26); x.beginPath(); x.arc(0, 0, 214, front ? 0 : Math.PI, front ? Math.PI : Math.PI * 2); x.lineWidth = 58; x.strokeStyle = '#ffd9a0'; x.shadowColor = '#ff9a4a'; x.shadowBlur = 40; x.stroke(); x.lineWidth = 20; x.strokeStyle = '#fff6e0'; x.stroke(); x.restore(); };
+x.save(); x.translate(0, -52); disc(0); x.shadowColor = '#c080ff'; x.shadowBlur = 70; x.fillStyle = '#05010c'; x.beginPath(); x.arc(0, 0, 138, 0, 7); x.fill(); x.lineWidth = 12; x.strokeStyle = '#ffe9c8'; x.stroke(); disc(1); x.restore();
+const im = new Image(); im.onload = () => { x.shadowColor = '#0d0618'; x.shadowBlur = 0; for (let a = 0; a < 16; a++) { x.shadowOffsetX = Math.cos(a * .3927) * 9; x.shadowOffsetY = Math.sin(a * .3927) * 9; x.drawImage(im, -200, m ? -80 : -134, 400, 400); } document.title = 'ready'; }; im.src = FACE.dacius;
+</script>

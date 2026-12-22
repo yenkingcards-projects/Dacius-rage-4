@@ -1,0 +1,19 @@
+{
+  "name": "Dacius Rage 4: A Brand New Day to Rage",
+  "short_name": "Dacius Rage 4",
+  "description": "Take the outposts, call the champions, close the hole in the sky.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "categories": ["games"],
+  "background_color": "#0d0618",
+  "theme_color": "#0d0618",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
