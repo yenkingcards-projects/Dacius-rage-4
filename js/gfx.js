@@ -284,10 +284,10 @@ const pass = (f, u) => new T.ShaderMaterial({ vertexShader: FS, fragmentShader: 
 
 const BLANK = new T.DataTexture(new Uint8Array([255, 0, 0, 0]), 1, 1); BLANK.needsUpdate = true;
 export class Gfx {
-  constructor(canvas, q = 2) {
-    this.fall = 26; this.q = q;
+  constructor(canvas, q = 2, compatible = false) {
+    this.fall = 26; this.q = q; this.compatible = compatible;
     const r = this.r = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false, alpha: false });
-    r.toneMapping = T.NoToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.info.autoReset = false; r.autoClear = false;
+    this.hdr = r.extensions.has("EXT_color_buffer_float"); this.safe = compatible || !this.hdr ? 2 : 0; r.toneMapping = this.safe > 1 ? T.ACESFilmicToneMapping : T.NoToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.info.autoReset = false; r.autoClear = false;
     this.scene = new T.Scene(); this.cam = new T.PerspectiveCamera(72, 1, .05, 420); this.cam.rotation.order = 'YXZ'; this.scene.add(this.cam); this.cam.layers.enable(1); // layer 1: seen by you but not by the water
     this.mirror = new Mirror(U, BLANK); this.waterY = null;
     this.sun = new T.DirectionalLight('#fff', 3); this.sun.castShadow = true; this.scene.add(this.sun, this.sun.target);
@@ -322,26 +322,42 @@ void main(){ float z=D(v); if(z<.9||z>58.){ gl_FragColor=vec4(1.,z,0.,1.); retur
         x*=uE; float vg=1.-r2*.62; x*=vg; float e=smoothstep(.1,.52,r2); x=mix(x,uRC*(.5+.9*texture2D(b,u).g)+x*.6,e*uRage*.62); x=mix(x,vec3(.75,.05,.2),e*uHurt*.75);
         x=max(x-.004,0.); x=aces(x*.92); float l=dot(x,vec3(.2126,.7152,.0722)); x=mix(vec3(l),x,uSat); x=x*uGain+uLift*(1.-l); x=mix(x,uFC,uFade);
         x=mix(x*12.92,1.055*pow(max(x,0.),vec3(1./2.4))-.055,step(.0031308,x)); x+=(fract(sin(dot(v*917.+uT,vec2(12.9898,78.233)))*43758.5453)-.5)/200.; gl_FragColor=vec4(x,1.); if(uPb>0.){ vec4 k=texture2D(t,v); float n=max(k.r,max(k.g,k.b)); gl_FragColor=vec4(max(x.r,max(x.g,x.b)),sqrt(clamp(n,0.,1.)),k.a>.02?1.:0.,1.); } }`, this.F);
-    this.t = 0; this.safe = 0; this.setQ(q); this.guard = new Guard(this);
-    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.lost = true; }); canvas.addEventListener('webglcontextrestored', () => location.reload());
+    this.t = 0; this.setQ(q); this.guard = new Guard(this);
+    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.lost = true; this.onLost?.(); });
+    canvas.addEventListener('webglcontextrestored', () => { this.lost = false; this.onRestore?.(); });
   }
   // q: 0 light, 1 middle, 2 full
-  setQ(q) { this.q = q; SKY.uLite.value = q ? 0 : 1; const s = [768, 1024, 2048][q]; this.sun.shadow.mapSize.set(s, s); if (this.sun.shadow.map) { this.sun.shadow.map.dispose(); this.sun.shadow.map = null; } this.maxPR = Math.min(window.devicePixelRatio || 1, [1, 1.6, 2][q]); this.samples = this.safe ? 0 : [0, 2, 4][q]; this.pace = new Pace(); [this.scale, this.ease] = GEARS[0]; this.r.shadowMap.autoUpdate = true; this.size(); }
-  size() {
-    const w = window.innerWidth, h = window.innerHeight; this.w = w; this.h = h; this.r.setPixelRatio(this.maxPR); this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.F.uAsp.value = w / h; this.targets();
+  setQ(q) { q = Math.max(0, Math.min(2, q | 0)); this.q = q; SKY.uLite.value = q ? 0 : 1; const s = [768, 1024, 2048][q]; this.sun.shadow.mapSize.set(s, s); if (this.sun.shadow.map) { this.sun.shadow.map.dispose(); this.sun.shadow.map = null; } this.maxPR = Math.min(window.devicePixelRatio || 1, this.compatible ? [1, 1.35, 1.6][q] : [1, 1.6, 2][q]); this.samples = this.safe ? 0 : [0, 2, 4][q]; this.pace = new Pace(); [this.scale, this.ease] = GEARS[0]; this.r.shadowMap.autoUpdate = true; this.size(true); }
+  // WebKit can report the old innerWidth/innerHeight while the fixed canvas
+  // has already rotated or the address bar has moved. Use the displayed box
+  // as the single source of truth and resize before drawing the next frame.
+  size(force = false) {
+    const box = this.r.domElement.getBoundingClientRect(), w = Math.round(box.width), h = Math.round(box.height);
+    if (w < 16 || h < 16 || !Number.isFinite(w / h)) return false;
+    const pr = this.safe > 1 ? Math.max(.65, this.maxPR * this.scale) : this.maxPR;
+    if (!force && this.w === w && this.h === h && this.r.getPixelRatio() === pr) return true;
+    this.w = w; this.h = h; this.r.setPixelRatio(pr); this.r.setSize(w, h, false);
+    this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.F.uAsp.value = w / h; this.targets();
+    return true;
   }
   targets() {
-    const W = Math.max(2, Math.round(this.w * this.maxPR * this.scale)), H = Math.max(2, Math.round(this.h * this.maxPR * this.scale)), o = { type: T.HalfFloatType, minFilter: T.LinearFilter, magFilter: T.LinearFilter, generateMipmaps: false };
-    if (this.rt) { this.rt.dispose(); this.dn.forEach(x => x.dispose()); this.up.forEach(x => x.dispose()); }
+    const W = Math.max(16, Math.round(this.w * this.maxPR * this.scale)), H = Math.max(16, Math.round(this.h * this.maxPR * this.scale)), o = { type: T.HalfFloatType, minFilter: T.LinearFilter, magFilter: T.LinearFilter, generateMipmaps: false };
+    // Direct mode must not allocate float or multisample buffers on a GPU
+    // where those are the reason the scene was black in the first place.
+    if (this.rt) { this.rt.dispose(); this.rt = null; this.dn.forEach(x => x.dispose()); this.up.forEach(x => x.dispose()); }
+    if (this.ao) { this.ao.forEach(x => x.dispose()); this.ao = null; }
+    if (this.fg) { this.fg.forEach(x => x.dispose()); this.fg = null; }
+    this.dn = []; this.up = [];
+    if (this.safe > 1) { if (this.mirror.rt) { this.mirror.rt.dispose(); this.mirror.rt = null; } U.uMir.value = BLANK; U.uMirK.value = 0; this.guard?.soon(); return; }
     this.rt = new T.WebGLRenderTarget(W, H, { ...o, samples: this.samples }); this.dn = []; this.up = []; if (this.ao) this.ao.forEach(x => x.dispose()); this.ao = [0, 1].map(() => new T.WebGLRenderTarget(Math.max(2, W >> 1), Math.max(2, H >> 1), { ...o, depthBuffer: false })); this.F.uPx.value.set(1 / W, 1 / H);
     if (this.fg) this.fg.forEach(x => x.dispose()); const fd = this.q > 1 ? 2 : 3; this.fg = [0, 1].map(() => new T.WebGLRenderTarget(Math.max(2, W / fd | 0), Math.max(2, H / fd | 0), { ...o, depthBuffer: false })); this.mirror.size(W * (this.q > 1 ? .5 : .4), H * (this.q > 1 ? .5 : .4));
     if (this.guard) this.guard.soon(); let a = W >> 2, b = H >> 2; for (let i = 0; i < 5 && Math.min(a, b) > 3; i++) { this.dn.push(new T.WebGLRenderTarget(a, b, { ...o, depthBuffer: false })); if (i) this.up.push(new T.WebGLRenderTarget(this.dn[i - 1].width, this.dn[i - 1].height, { ...o, depthBuffer: false })); a >>= 1; b >>= 1; }
   }
   // keep the frame rate: js/pace.js picks a gear, this makes the picture match it. True when it changed
   govern(dt) { if (!this.pace.tick(dt)) return false; this.gear(this.pace.gear); return true; }
-  gear(n) { this.pace.gear = n; [this.scale, this.ease] = GEARS[this.pace.gear]; this.samples = this.ease > 1 || this.safe ? 0 : [0, 2, 4][this.q]; this.F.uShp.value = this.ease > 1 ? .5 : .35; this.r.shadowMap.autoUpdate = this.ease < 2; this.targets(); }
+  gear(n) { this.pace.gear = n; [this.scale, this.ease] = GEARS[this.pace.gear]; this.samples = this.ease > 1 || this.safe ? 0 : [0, 2, 4][this.q]; this.F.uShp.value = this.ease > 1 ? .5 : .35; this.r.shadowMap.autoUpdate = this.ease < 2; if (this.safe > 1) this.size(true); else this.targets(); }
   // a plainer way to draw, for a screen that loses the full one (js/guard.js decides)
-  safeTo(k) { this.safe = k; this.samples = 0; const r = this.r; r.toneMapping = k > 1 ? T.ACESFilmicToneMapping : T.NoToneMapping; this.targets(); if (k > 2) this.guard.paint(); }
+  safeTo(k) { this.safe = Math.max(this.compatible || !this.hdr ? 2 : 0, Math.min(3, k | 0)); k = this.safe; this.samples = 0; const r = this.r; r.toneMapping = k > 1 ? T.ACESFilmicToneMapping : T.NoToneMapping; this.size(true); if (k > 2) this.guard?.paint(); }
   skyMid() { return SKY.uMid.value; }
   // a burst of real light. The nearest or strongest one wins the lamp
   pop(x, y, z, c, power, range, fall) { const f = this.flash, d = this.cam.position; const near = Math.hypot(x - d.x, z - d.z), k = power * Math.min(1, .25 + near * .1) / (1 + ((x - d.x) ** 2 + (z - d.z) ** 2) * .004); if (!(k < 1e4) || f.intensity > k * 1.2) return; f.position.set(x, y, z); f.color.set(c); f.intensity = k; f.distance = range; this.fall = fall; }
@@ -371,21 +387,21 @@ void main(){ float z=D(v); if(z<.9||z>58.){ gl_FragColor=vec4(1.,z,0.,1.); retur
     SKY.uTop.value.set(L.sky[0]); SKY.uMid.value.set(L.sky[1]); SKY.uLow.value.set(L.sky[2]); SKY.uCloud.value.set(L.cloud[0]); SKY.uCl.value = L.cloud[1]; SKY.uStars.value = L.stars; SKY.uSunK.value = L.sunK === undefined ? 1 : L.sunK; SKY.uSunR.value = 0; { const a = L.aurora; SKY.uAur.value.set(0, 0, 0, 0); if (a) { const k = new T.Color(a[0]); SKY.uAur.value.set(k.r, k.g, k.b, a[2]); SKY.uAur2.value.set(a[1]); } }
     this.F.uE.value = L.exp || 1; this.F.uSat.value = L.sat || 1.08; this.F.uGain.value.set(L.gain || '#ffffff'); this.F.uLift.value.set(L.lift || '#000000'); this.F.uBl.value = L.bloom || .5; const q = L.cap || ['#ffffff', 0], k = new T.Color(q[0]); U.uCap.value.set(k.r, k.g, k.b, q[1]); U.uRust.value = L.rust || 0; U.uCS.value = L.shade || 0; U.uWet.value = L.wet || 0; { const m = L.mist || [.02, .5, 0, .5, '#ffffff'], c = new T.Color(L.fog[0]).multiplyScalar(.35 * (m[5] === undefined ? 1 : m[5])); this.M.uMist.value.set(m[0], m[1], m[2], m[3]); this.M.uC.value.set(m[4]); this.M.uAmb.value.copy(c); }
     SKY.uMoon.value = L.moon || 0; SKY.uClock.value = L.clock || 0; SKY.uFlk.value = 0; SKY.uRidge.value.set(...(L.ridge || [0, 0, 0])); SKY.uRc.value.set(L.ridgeCol || L.fog[0]);
-    this.bake();
+    if (this.hdr && this.safe < 3) this.bake(); else this.scene.environment = null;
   }
   bake() { const hs = SKY.uHs.value, k = SKY.uSunK.value; SKY.uHs.value = 0; SKY.uSunK.value = Math.min(k, .5); this.skyScene.add(this.sky); const e = this.pm.fromScene(this.skyScene, .03, .1, 50); this.scene.add(this.sky); if (this.env) this.env.dispose(); this.env = e; this.scene.environment = e.texture; SKY.uHs.value = hs; SKY.uSunK.value = k; }
   render(focus) {
-    if (this.lost) return; const r = this.r, s = this.sun, sh = s.shadow, R = 34; r.info.reset(); if (this.ease > 1) r.shadowMap.needsUpdate = this.odd = !this.odd;
+    if (this.lost || !this.size()) return false; if (this.safe > 2) this.guard?.paint(); const r = this.r, s = this.sun, sh = s.shadow, R = 34; r.info.reset(); if (this.ease > 1) r.shadowMap.needsUpdate = this.odd = !this.odd;
     // the shadow map follows you, one whole texel at a time so edges do not crawl
     const st = R * 2 / sh.mapSize.x * 4, fx = Math.round(focus.x / st) * st, fz = Math.round(focus.z / st) * st; s.target.position.set(fx, focus.y, fz); s.position.copy(U.uSun.value).multiplyScalar(90).add(s.target.position); s.target.updateMatrixWorld();
     const c = sh.camera; if (c.right !== R) { c.left = c.bottom = -R; c.right = c.top = R; c.near = 10; c.far = 190; c.updateProjectionMatrix(); sh.bias = -.0006; sh.normalBias = .05; sh.radius = 2.2; }
     U.uShM.value = sh.map && sh.map.depthTexture || null; U.uShK.value = U.uShM.value ? 1 : 0; U.uShT.value = sh.matrix;
-    this.cam.updateMatrixWorld(); this.reflect(focus); r.setClearColor(0, 0); if (this.safe > 1) { r.setRenderTarget(null); r.clear(); r.render(this.scene, this.cam); return; } r.setRenderTarget(this.rt); r.clear(); r.render(this.scene, this.cam); this.occlude(); this.mist();
+    this.cam.updateMatrixWorld(); this.reflect(focus); U.uDA.value = this.safe > 1 ? 0 : 1; r.setClearColor(0, 0); if (this.safe > 1) { r.setRenderTarget(null); r.clear(); r.render(this.scene, this.cam); return true; } r.setRenderTarget(this.rt); r.clear(); r.render(this.scene, this.cam); this.occlude(); this.mist();
     this.mBright.uniforms.t.value = this.rt.texture; this.mBright.uniforms.px.value.set(1 / this.rt.width, 1 / this.rt.height); this.draw(this.mBright, this.dn[0]);
     for (let i = 1; i < this.dn.length; i++) { this.mDown.uniforms.t.value = this.dn[i - 1].texture; this.mDown.uniforms.px.value.set(1 / this.dn[i - 1].width, 1 / this.dn[i - 1].height); this.draw(this.mDown, this.dn[i]); }
     let last = this.dn[this.dn.length - 1]; for (let i = this.dn.length - 2; i >= 0; i--) { const u = this.mUp.uniforms; u.t.value = last.texture; u.b.value = this.dn[i].texture; u.px.value.set(1 / last.width, 1 / last.height); this.draw(this.mUp, this.up[i]); last = this.up[i]; }
     const p = this._v || (this._v = new T.Vector3()); p.copy(this.cam.position).addScaledVector(U.uSun.value, 100).project(this.cam); const on = p.z < 1 && SKY.uSunK.value > .2 ? clamp(1.35 - Math.max(Math.abs(p.x), Math.abs(p.y))) : 0; this.F.uSp.value.set(p.x * .5 + .5, p.y * .5 + .5, on * (this.q ? 1 : 0));
-    this.waves(); this.F.t.value = this.rt.texture; this.F.b.value = last.texture; this.draw(this.mFin, null);
+    this.waves(); this.F.t.value = this.rt.texture; this.F.b.value = last.texture; this.draw(this.mFin, null); return true;
   }
 }
 function noiseTex() {

@@ -42,11 +42,12 @@ Runs every check side by side: map shapes, models, and a bot that plays all six 
 | `js/hud.js`, `js/ui.js`, `js/faces.js` | HUD, menus, pictures rendered from the models at start |
 | `js/input.js`, `js/audio.js`, `js/save.js`, `js/fx.js` | Touch, keys and pad; synthesised sound; save defaults; particles |
 | `js/bot.js` | The autopilot for tests. Not in the preload list on purpose |
-| `sw.js` | Offline copy. Saves every file `index.html` names. Needs every file of a deploy dated within 45 seconds, as GitHub Pages does |
+| `sw.js` | Offline copy. Saves every file `index.html` names. Stages a full separate cache before switching to it; exact page validator detects even close releases, all assets must have the same deploy timestamp within 45 seconds. Offline and interrupted updates keep the last complete copy. |
 
 ## Rules
 
 - Canon: the final charter chart has sixty districts, six anchors are left (five surface, one Void). Tuesday repeats; Pim chooses sunset orange. The Echo asks its second original question, chooses its name and joins the squad (`S.seen.friend`). See `docs/SAGA.md` and `docs/PLAN.md`.
+- Picture: measured canvas bounds drive camera, HUD and touch input, including rotation, viewport changes and PWA resume. iOS boots the compatible direct scene (no HDR/MSAA/post passes); desktop keeps its full look. Guard verifies menu and battle before uncovering the view. Never clear the save to repair graphics.
 - Motion stays gentle: `S.set.steady` (on by default) turns off head bob, tilt and view kick. New camera moves must respect it.
 - Queen L is blonde and Thrillhouse is bald, in every game.
 - Every new `js/*.js` file needs a `modulepreload` line in `index.html`: it is also the offline file list.

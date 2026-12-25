@@ -21,18 +21,30 @@ export class Guard {
   soon() { this.next = 0; this.t = 0; this.id = (this.id || 0) + 1; this.bad = 0; }
   // once a picture, after it is drawn
   tick(dt) {
-    this.t += dt; if (this.g.safe > 2 && this.t % .5 < dt) this.paint(); this.next -= dt; const c = this.g.cam; if (!(Math.abs(c.position.x + c.position.y + c.position.z + c.rotation.x + c.rotation.y) < 1e5)) this.mend('lost'); if (this.busy && (this.wait += dt) > 1) { this.busy = false; this.slow = true; this.id++; } /* the quiet way of reading never answered: ask outright */ if (this.next > 0 || this.busy) return; this.next = this.bad ? .12 : this.t < 3 ? .3 : this.t < 12 ? 1 : 4;
-    if (this.g.safe > 1) return this.say(this.screen()); this.stamp(); const r = this.g.r, id = this.id, px = this.px, fade = this.g.F.uFade.value;
+    if (this.g.lost) return; this.t += dt; this.next -= dt; const c = this.g.cam; if (!(Math.abs(c.position.x + c.position.y + c.position.z + c.rotation.x + c.rotation.y) < 1e5)) this.mend('lost'); if (this.busy && (this.wait += dt) > 1) { this.busy = false; this.slow = true; this.id++; } /* the quiet way of reading never answered: ask outright */ if (this.next > 0 || this.busy) return; this.next = this.bad ? .12 : this.t < 3 ? .3 : this.t < 12 ? 1 : 4;
+    if (this.g.F.uFade.value > .05) return; if (this.g.safe > 1) return this.say(this.screen()); this.stamp(); const r = this.g.r, id = this.id, px = this.px, fade = this.g.F.uFade.value;
     if (!this.slow) { this.busy = true; this.wait = 0; let p; try { p = r.readRenderTargetPixelsAsync(this.rt, 0, 0, PW, PH, px); } catch (e) { p = Promise.reject(e); } Promise.resolve(p).then(() => { if (id !== this.id) { if (!this.slow) this.busy = false; return; } this.busy = false; this.say(judge(px, fade)); }, () => { this.busy = false; this.slow = true; this.next = 0; }); return; }
     r.readRenderTargetPixels(this.rt, 0, 0, PW, PH, px); this.say(judge(px, fade));
   }
   stamp() { const g = this.g, r = g.r, F = g.F; r.setRenderTarget(this.rt); r.clear(); F.uPb.value = 1; g.draw(g.mFin, this.rt); F.uPb.value = 0; r.setRenderTarget(null); }
   // right now, before anybody sees it: draw, look, step down until the world is there
-  now(focus) { for (let i = 0; i < 6; i++) { this.g.render(focus); let w; if (this.g.safe > 1) w = this.screen(); else { this.stamp(); this.g.r.readRenderTargetPixels(this.rt, 0, 0, PW, PH, this.px); w = judge(this.px, this.g.F.uFade.value); } if (!w) break; if (i) this.down(w); } this.soon(); }
+  now(focus) {
+    let w = 'dark';
+    for (let i = 0; i < 8; i++) {
+      if (!this.g.render(focus)) break;
+      try {
+        if (this.g.safe > 1) w = this.screen();
+        else { this.stamp(); this.g.r.readRenderTargetPixels(this.rt, 0, 0, PW, PH, this.px); w = judge(this.px, this.g.F.uFade.value); }
+      } catch { w = 'read'; }
+      if (!w) { this.soon(); return true; }
+      if (i % 2) this.down(w);
+    }
+    this.soon(); return false;
+  }
   // with no light passes there is no stamp to check, so ask the screen itself at a few spots
-  screen() { const gl = this.g.r.getContext(), W = gl.drawingBufferWidth, H = gl.drawingBufferHeight, q = new Uint8Array(4); let d = 0; this.g.r.setRenderTarget(null); for (let i = 0; i < 9; i++) { gl.readPixels(W * (.1 + (i % 3) * .38) | 0, H * (.68 + (i / 3 | 0) * .13) | 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, q); if (Math.max(q[0], q[1], q[2]) < 5) d++; } return d > 8 ? 'dark' : ''; }
+  screen() { const gl = this.g.r.getContext(), W = gl.drawingBufferWidth, H = gl.drawingBufferHeight, q = new Uint8Array(4); if (!W || !H || gl.isContextLost()) return 'world'; let d = 0; this.g.r.setRenderTarget(null); for (let i = 0; i < 15; i++) { gl.readPixels(W * (.08 + (i % 5) * .21) | 0, H * (.38 + (i / 5 | 0) * .26) | 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, q); if (Math.max(q[0], q[1], q[2]) < 5) d++; } return d === 15 ? 'dark' : ''; }
   say(w) { if (!w) { this.bad = 0; return; } this.bad++; if (this.bad === 1) this.mend(w); if (this.bad > (w === 'dark' ? 3 : 1)) this.down(w); }
-  down(w) { const g = this.g; if (g.safe > 2) return; this.log.push([w, g.safe, +this.t.toFixed(1)]); this.bad = 0; g.safeTo(g.safe + 1); this.mend(w); S.safe = { k: g.safe, n: (S.safe && S.safe.n || 0) + 1, w }; persist(); }
+  down(w) { const g = this.g; if (g.safe > 2) { g.onDark?.(); return; } this.log.push([w, g.safe, +this.t.toFixed(1)]); this.bad = 0; g.safeTo(g.safe + 1); this.mend(w); S.safe = { k: g.safe, n: (S.safe && S.safe.n || 0) + 1, w }; persist(); }
   mend(w) { try { if (this.fix) this.fix(w); } catch (e) { console.error(e); } }
   // the plainest paint there is: nothing of ours in it that a phone could trip over
   paint() {

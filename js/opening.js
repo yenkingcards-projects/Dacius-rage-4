@@ -48,7 +48,7 @@ export function opening(done) {
   const end = () => { if (over) return; over = 1; cancelAnimationFrame(raf); clear(); done(); }, next = () => { i++; t = 0; hit = 0; if (i >= OPENING.length) return end(); cap.innerHTML = '<span></span>'; cap.firstChild.textContent = OPENING[i][2]; HITS[OPENING[i][0]].sort((a, b) => a[0] - b[0]); };
   s.addEventListener('click', e => { if (!e.target.closest('[data-a]') && t > .35) next(); });
   const draw = () => {
-    const D = Math.min(2, devicePixelRatio || 1), w = Math.round(innerWidth * D), h = Math.round(innerHeight * D); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } x = cv.getContext('2d'); const k = Math.max(w / W, h / H), [id, d] = OPENING[i];
+    const D = Math.min(2, devicePixelRatio || 1), box = cv.getBoundingClientRect(), w = Math.round(box.width * D), h = Math.round(box.height * D); if (w < 2 || h < 2) return; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } x = cv.getContext('2d'); const k = Math.max(w / W, h / H), [id, d] = OPENING[i];
     x.setTransform(k, 0, 0, k, (w - W * k) / 2, (h - H * k) * .2); SC[id](t, d);
     // paper-tear wipe between scenes
     const q = t < .22 ? 1 - t / .22 : 0; if (q > 0 && i) { x.beginPath(); x.moveTo(-60, -60); for (let a = 0; a <= 14; a++) x.lineTo(q * 1900 - 100 + fix(a) * 150 * (a % 2 ? 1 : -1), a * 72 - 40); x.lineTo(-60, 1000); x.closePath(); ink('#fff', 16); }
