@@ -51,3 +51,23 @@ Pick the most visible weak spot, change it, render all six outposts at phone siz
 - Every duck is new (`js/ducks.js`): feathered wings and tails, bills, webbed feet, and a job you can read from far off: tin hat and club, beret and pop gun, cocked hat and horn, goggles and rotor, baker, knight.
 - First person hands have fingers, a wristband and a sleeve in your teammate's colours. A friend right against the camera fades instead of filling the screen.
 - Heavier than before (a person 12 to 21 thousand triangles, a duck 6 to 8), still one draw per kind. All six outposts won by the bot.
+
+## Loop: the graphics list (Dec 25)
+
+Ben's list, item by item. Real = the actual technique, running in the game.
+
+| Item | State | Where |
+|---|---|---|
+| Procedural noise | real, was in | `noiseTex`, all 12 materials in `surface.js` |
+| Normal and roughness maps | real, was in | material array, triplanar, `surf` and `bump` |
+| Ambient occlusion | real, was in | screen space (`mAO`) plus baked ground shade |
+| Soft directional shadows | real, new | `SHADOW` in `passes.js`: crisp at the foot, softer the further the thing is from what it shades |
+| Subsurface scattering | look-alike, stronger | light soaks through leaves, feathers, skin and snow (wrap and back light, no blur pass) |
+| Planar reflection | real, new | `Mirror`: the world drawn again from under the water line, in the lake and in puddles. Every outpost has some wet ground now |
+| Caustics | look-alike, new | `caus`: moving noise ridges on the lake bed, on what stands by water, and thrown up from puddles |
+| Fresnel rim | real, stronger | cool edge from the sky, warm edge on anything between you and the sun |
+| Emissive bloom | real, was in | `mBright`, `mDown`, `mUp` |
+| Volumetric fog | real, new | `MIST`: marches each line of sight through drifting mist, asks the shadow map at every step |
+| ACES | real, now the full curve | `aces` in `mFin` (was a short approximation) |
+
+Slow phones: the mirror goes first (gear 1), then corner shade, then mist and smooth edges. Low quality has neither mirror nor mist.
