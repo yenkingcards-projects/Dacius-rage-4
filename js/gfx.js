@@ -1,5 +1,6 @@
 // The look: renderer, light, sky with the black hole, shared material, glow and colour finish, and the speed governor.
 // One shared set of uniforms (U) feeds every material, so the whole world can bend toward the hole at once.
+import { Pace, GEARS } from './pace.js';
 import * as T from '../lib/three.min.js';
 import { clamp, damp, fbm, noise } from './math.js';
 import { surfaces } from './surface.js';
@@ -250,11 +251,11 @@ export class Gfx {
         x*=uE; float vg=1.-r2*.62; x*=vg; float e=smoothstep(.1,.52,r2); x=mix(x,uRC*(.5+.9*texture2D(b,u).g)+x*.6,e*uRage*.62); x=mix(x,vec3(.75,.05,.2),e*uHurt*.75);
         x=max(x-.004,0.); x=aces(x*.92); float l=dot(x,vec3(.2126,.7152,.0722)); x=mix(vec3(l),x,uSat); x=x*uGain+uLift*(1.-l); x=mix(x,uFC,uFade);
         x=mix(x*12.92,1.055*pow(max(x,0.),vec3(1./2.4))-.055,step(.0031308,x)); x+=(fract(sin(dot(v*917.+uT,vec2(12.9898,78.233)))*43758.5453)-.5)/200.; gl_FragColor=vec4(x,1.); }`, this.F);
-    this.scale = 1; this.ms = 16; this.t = 0; this.hold = 3; this.fail = 9; this.setQ(q);
+    this.t = 0; this.setQ(q);
     canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.lost = true; }); canvas.addEventListener('webglcontextrestored', () => location.reload());
   }
   // q: 0 light, 1 middle, 2 full
-  setQ(q) { this.q = q; const s = [768, 1024, 2048][q]; this.sun.shadow.mapSize.set(s, s); if (this.sun.shadow.map) { this.sun.shadow.map.dispose(); this.sun.shadow.map = null; } this.maxPR = Math.min(window.devicePixelRatio || 1, [1, 1.6, 2][q]); this.samples = [0, 2, 4][q]; this.scale = 1; this.fail = 9; this.size(); }
+  setQ(q) { this.q = q; const s = [768, 1024, 2048][q]; this.sun.shadow.mapSize.set(s, s); if (this.sun.shadow.map) { this.sun.shadow.map.dispose(); this.sun.shadow.map = null; } this.maxPR = Math.min(window.devicePixelRatio || 1, [1, 1.6, 2][q]); this.samples = [0, 2, 4][q]; this.pace = new Pace(); [this.scale, this.ease] = GEARS[0]; this.r.shadowMap.autoUpdate = true; this.size(); }
   size() {
     const w = window.innerWidth, h = window.innerHeight; this.w = w; this.h = h; this.r.setPixelRatio(this.maxPR); this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.F.uAsp.value = w / h; this.targets();
   }
@@ -264,16 +265,13 @@ export class Gfx {
     this.rt = new T.WebGLRenderTarget(W, H, { ...o, samples: this.samples }); this.dn = []; this.up = []; if (this.ao) this.ao.forEach(x => x.dispose()); this.ao = [0, 1].map(() => new T.WebGLRenderTarget(Math.max(2, W >> 1), Math.max(2, H >> 1), { ...o, depthBuffer: false })); this.F.uPx.value.set(1 / W, 1 / H);
     let a = W >> 2, b = H >> 2; for (let i = 0; i < 5 && Math.min(a, b) > 3; i++) { this.dn.push(new T.WebGLRenderTarget(a, b, { ...o, depthBuffer: false })); if (i) this.up.push(new T.WebGLRenderTarget(this.dn[i - 1].width, this.dn[i - 1].height, { ...o, depthBuffer: false })); a >>= 1; b >>= 1; }
   }
-  // keep the frame rate: drop resolution when frames run long, try one step up when there has been room for a while
-  govern(dt) {
-    if (dt > .2) return; this.ms = damp(this.ms, dt * 1000, 2, dt); this.hold -= dt; if (this.hold > 0) return;
-    const lo = [.6, .55, .5][this.q];
-    if (this.ms > 20.5 && this.scale > lo) { this.fail = this.scale; this.scale = Math.max(lo, this.scale - .12); this.targets(); this.hold = 2; this.ms = 16; } else if (this.ms < 17.4 && this.scale < 1 && this.scale + .08 < this.fail) { this.scale = Math.min(1, this.scale + .06); this.targets(); this.hold = 6; } else if (this.ms > 22 && this.scale <= lo && !this.lite) { this.lite = 1; this.F.uShp.value = 0; this.hold = 3; this.ms = 16; } // last resort: drop the extra shading
-  }
+  // keep the frame rate: js/pace.js picks a gear, this makes the picture match it. True when it changed
+  govern(dt) { if (!this.pace.tick(dt)) return false; this.gear(this.pace.gear); return true; }
+  gear(n) { this.pace.gear = n; [this.scale, this.ease] = GEARS[this.pace.gear]; this.samples = this.ease > 1 ? 0 : [0, 2, 4][this.q]; this.F.uShp.value = this.ease > 1 ? .5 : .35; this.r.shadowMap.autoUpdate = this.ease < 2; this.targets(); }
   // a burst of real light. The nearest or strongest one wins the lamp
   pop(x, y, z, c, power, range, fall) { const f = this.flash, d = this.cam.position; const near = Math.hypot(x - d.x, z - d.z), k = power * Math.min(1, .25 + near * .1) / (1 + ((x - d.x) ** 2 + (z - d.z) ** 2) * .004); if (f.intensity > k * 1.2) return; f.position.set(x, y, z); f.color.set(c); f.intensity = k; f.distance = range; this.fall = fall; }
   occlude() {
-    if (!this.q || this.lite) { this.F.ao.value = BLANK; return; } const t = Math.tan(this.cam.fov * Math.PI / 360), u = this.mAO.uniforms; u.t.value = this.rt.texture; u.px.value.set(1 / this.rt.width, 1 / this.rt.height); u.uTan.value.set(t * this.cam.aspect, t); this.draw(this.mAO, this.ao[0]);
+    if (!this.q || this.ease) { this.F.ao.value = BLANK; return; } const t = Math.tan(this.cam.fov * Math.PI / 360), u = this.mAO.uniforms; u.t.value = this.rt.texture; u.px.value.set(1 / this.rt.width, 1 / this.rt.height); u.uTan.value.set(t * this.cam.aspect, t); this.draw(this.mAO, this.ao[0]);
     this.mAB.uniforms.t.value = this.ao[0].texture; this.mAB.uniforms.px.value.set(1 / this.ao[0].width, 1 / this.ao[0].height); this.draw(this.mAB, this.ao[1]); this.F.ao.value = this.ao[1].texture;
   }
   draw(m, dst) { this.quad.material = m; this.r.setRenderTarget(dst); this.r.render(this.qs, this.qc); }
@@ -287,7 +285,7 @@ export class Gfx {
   }
   bake() { const hs = SKY.uHs.value, k = SKY.uSunK.value; SKY.uHs.value = 0; SKY.uSunK.value = Math.min(k, .5); this.skyScene.add(this.sky); const e = this.pm.fromScene(this.skyScene, .03, .1, 50); this.scene.add(this.sky); if (this.env) this.env.dispose(); this.env = e; this.scene.environment = e.texture; SKY.uHs.value = hs; SKY.uSunK.value = k; }
   render(focus) {
-    if (this.lost) return; const r = this.r, s = this.sun, sh = s.shadow, R = 34; r.info.reset();
+    if (this.lost) return; const r = this.r, s = this.sun, sh = s.shadow, R = 34; r.info.reset(); if (this.ease > 1) r.shadowMap.needsUpdate = this.odd = !this.odd;
     // the shadow map follows you, one whole texel at a time so edges do not crawl
     const st = R * 2 / sh.mapSize.x * 4, fx = Math.round(focus.x / st) * st, fz = Math.round(focus.z / st) * st; s.target.position.set(fx, focus.y, fz); s.position.copy(U.uSun.value).multiplyScalar(90).add(s.target.position); s.target.updateMatrixWorld();
     const c = sh.camera; if (c.right !== R) { c.left = c.bottom = -R; c.right = c.top = R; c.near = 10; c.far = 190; c.updateProjectionMatrix(); sh.bias = -.0006; sh.normalBias = .05; sh.radius = 2.2; }
