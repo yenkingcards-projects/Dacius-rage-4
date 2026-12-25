@@ -28,7 +28,7 @@ Runs every check side by side: map shapes, models, and a bot that plays all six 
 | `js/loot.js` | XP gems that ducks drop, levels inside a run, the pick of three |
 | `js/layout.js` | **Data + logic:** the six maps (path, turrets, waves), heights, boxes, rays, the map ducks walk by |
 | `js/world.js` | How each place looks (`LOOKS`), props, grass, gates, flags |
-| `js/gfx.js` | Renderer, sky and black hole, materials, post effects, `govern` makes the picture match the gear |
+| `js/gfx.js` | Renderer, sky (mountains, moon, clock) and black hole, sunbeams, materials, post effects, `govern` makes the picture match the gear |
 | `js/glow.js` | Light from lamps, fires, crystals, shots and gems: baked into the ground, plus the nearest few on everything else |
 | `js/pace.js` | The speed governor: seven gears from full look to old phone, a steady 30 when 60 is out of reach. `test/pace.mjs` drives it with pretend phones |
 | `js/geo.js`, `js/models.js` | Shape kit and all models. One instanced draw per kind; walking is done in the vertex shader |
