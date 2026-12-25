@@ -161,7 +161,7 @@ export function skin(o = {}) {
       .replace('#include <emissivemap_fragment>', `vec3 V0=normalize(cameraPosition-vW); float fr=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),3.);
         totalEmissiveRadiance+=diffuseColor.rgb*vEm*2.2; totalEmissiveRadiance+=uRim*fr*.07;
       #ifdef GROUND
-        for(int i=0;i<3;i++){ vec2 q=vW.xz-uZone[i].xy; float d=length(q),w=uZone[i].w; float ring=smoothstep(.22,.0,abs(d-uZone[i].z)-.05); totalEmissiveRadiance+=uCapC[i]*(ring*(.18+.8*smoothstep(1.5,14.,vViewPosition.z))+step(d,uZone[i].z)*step(fract(atan(q.x,q.y)/6.2831853+.5),w)*.16);
+        for(int i=0;i<3;i++){ vec2 q=vW.xz-uZone[i].xy; float d=length(q),w=uZone[i].w; float ring=smoothstep(.22,.0,abs(d-uZone[i].z)-.05); totalEmissiveRadiance+=uCapC[i]*(ring*(.16+.42*smoothstep(1.5,16.,vViewPosition.z))+step(d,uZone[i].z)*step(fract(atan(q.x,q.y)/6.2831853+.5),w)*.16);
           float wave=w*30.; totalEmissiveRadiance+=uCapC[i]*crease*smoothstep(wave,wave-6.,d)*step(.99,w)*.55; }
       #endif
       #if RIG==1
