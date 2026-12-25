@@ -2,7 +2,7 @@
 // Each layer: red and green = slope of the bumps, blue = light and dark, alpha = shine and wear.
 import * as T from '../lib/three.min.js';
 
-export const MAT = { paint: 0, wood: 1, stone: 2, metal: 3, cloth: 4, feather: 5, bark: 6, leaf: 7, turf: 8, dirt: 9, rock: 10, snow: 11 };
+export const MAT = { paint: 0, wood: 1, stone: 2, metal: 3, cloth: 4, feather: 5, bark: 6, leaf: 7, turf: 8, dirt: 9, rock: 10, snow: 11, skin: 12, gloss: 13, hair: 14, eye: 15 }; // from skin on there is no texture: gfx.js paints them
 // a colour says what it is made of, unless a model says otherwise with { m: 'wood' }
 const c = new T.Color(), hsl = {};
 export function guess(col) {

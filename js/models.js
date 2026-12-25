@@ -1,88 +1,12 @@
 // Every model in the game, built from simple shapes. Everything faces north (-z). Part numbers match the rigs in gfx.js.
 import { kit } from './geo.js';
 export { gild } from './geo.js';
-import { CHAMPS, TROOPS } from './data.js';
+import { PEOPLE as P0 } from './people.js';
+import { DUCK_GEO as D0 } from './ducks.js';
+// each is worked out once (the pictures in the menu and the game both want them)
+const once = o => Object.fromEntries(Object.keys(o).map(k => { let g; return [k, () => (g || (g = o[k]())).clone()]; }));
+export const PEOPLE = once(P0), DUCK_GEO = once(D0);
 const PI = Math.PI, STEEL = '#8f9bab', DARK = '#262a33', WOOD = '#9a6a3c', WOOD2 = '#7a4f2b', BRASS = '#d9a441', CREAM = '#f4ead2', ORANGE = '#f08a24', PURP = '#8a2ae0';
-
-// ---- ducks: 0 body, 1 head, 2 and 3 feet, 4 and 5 wings ----
-function duck(k, o) {
-  const c = o.c, w = o.w || c, nk = o.neck || 0, hy = 1.14 + nk;
-  k.made('feather').part(0).sph(.46, c, 0, .62, .02, { sx: .95, sy: .86, sz: 1.12, seg: 14, rows: 10 }).sph(.33, o.belly || c, 0, .54, -.2, { sx: .95, sy: .9, sz: .95 }).sph(.2, c, 0, .82, .5, { sx: .7, sy: .55, sz: 1.2, rx: .75 });
-  if (nk) k.cyl(.13, .2, .5 + nk, c, 0, .92 + nk / 2, -.2, { rx: -.12 }); else k.cyl(.2, .28, .3, c, 0, .92, -.14);
-  k.part(1, 0, hy - .12, -.16).sph(.3, o.head || c, 0, hy, -.2, { seg: 14, rows: 10 });
-  k.made('paint').sph(.15, ORANGE, 0, hy - .06, -.5, { sx: 1.05, sy: .36, sz: 1.35 }).sph(.12, '#c9641a', 0, hy - .12, -.47, { sx: 1, sy: .3, sz: 1.2 });
-  for (const s of [-1, 1]) k.sph(.078, '#ffffff', s * .15, hy + .07, -.42, { seg: 8, rows: 6 }).sph(.045, '#140a1a', s * .155, hy + .075, -.485, { seg: 6, rows: 4 }).sph(.05, o.eye || '#c060ff', s * .155, hy + .08, -.475, { em: .55, seg: 6, rows: 4, sx: .9, sy: .9, sz: .6 }).box(.15, .035, .05, o.brow || '#40240c', s * .15, hy + .17, -.44, { rz: (o.nice ? -.6 : 1) * s * .42 , b: .01 });
-  for (const s of [-1, 1]) if (!o.noFeet) k.part(s < 0 ? 2 : 3, s * .19, .34, 0).cyl(.045, .05, .3, ORANGE, s * .19, .2, 0, { seg: 8 }).box(.24, .06, .34, ORANGE, s * .19, .05, -.09, { b: .025 });
-  k.made('feather'); for (const s of [-1, 1]) k.part(s < 0 ? 5 : 4, s * .4, .78, 0).sph(.3, w, s * .47, .62, .06, { sx: .34, sy: .78, sz: 1.15 });
-  k.made(null);
-}
-const helmet = (k, y, c, band) => k.sph(.335, c, 0, y + .06, -.18, { sy: .82, seg: 18 }).cyl(.37, .39, .05, c, 0, y + .02, -.18, { seg: 20 }).box(.06, .1, .62, band, 0, y + .32, -.18, { b: .02 });
-export const DUCK_GEO = {
-  waddler() { const k = kit(); duck(k, { c: '#f4cf4a', belly: '#ffe89a' }); k.part(1, 0, 1.02, -.16); helmet(k, 1.2, '#5f6b7c', PURP); k.part(4, .4, .78, 0).cyl(.05, .035, .8, WOOD, .56, .62, -.3, { rx: -PI / 2.6 }).sph(.1, WOOD2, .56, .76, -.68, { sy: 1.3 }); return k.done({ ao: .5 }); },
-  gunner() { const k = kit(); duck(k, { c: '#9aa3ae', belly: '#d5dae0', head: '#7d8792', w: '#6d7680', neck: .24 }); k.part(1, 0, 1.26, -.16).sph(.3, '#7a1f2e', .05, 1.58, -.18, { sy: .38, sx: 1.12 }).sph(.05, BRASS, .16, 1.62, -.44, { em: .2 }); k.part(4, .4, .78, 0).box(.1, .15, .5, WOOD, .5, .78, -.12).cyl(.055, .055, .72, DARK, .5, .82, -.62, { rx: PI / 2 }).cyl(.08, .06, .1, BRASS, .5, .82, -.98, { rx: PI / 2 }).box(.07, .2, .1, PURP, .5, .64, -.28, { em: .5 }); return k.done({ ao: .5 }); },
-  honker() { const k = kit(); duck(k, { c: '#efe8d4', belly: '#fffaf0', w: '#d8ceb4', brow: '#5a1010' }); k.part(0).tor(.36, .06, '#4a3020', 0, .98, -.12, { rx: PI / 2 }).cyl(.26, .07, .42, BRASS, 0, .82, -.62, { rx: -PI / 2, open: 1, seg: 18 }).sph(.09, PURP, 0, .82, -.46, { em: .9 }).box(.95, .12, .2, '#4a3020', 0, .7, .05, { b: .04 }); k.part(1, 0, 1.02, -.16).box(.5, .1, .44, '#5b2a7a', 0, 1.42, -.16, { b: .04 }).cyl(.03, .03, .2, BRASS, 0, 1.54, -.16); return k.done({ ao: .5 }); },
-  drake() { const k = kit(); duck(k, { c: '#8d7a62', belly: '#cfc6b4', head: '#1f8a55', w: '#5a6470', noFeet: 1 }); k.part(1, 0, 1.02, -.16).tor(.31, .04, DARK, 0, 1.2, -.2, { rx: PI / 2 }); for (const s of [-1, 1]) k.cyl(.11, .11, .07, BRASS, s * .14, 1.22, -.44, { rx: PI / 2 }).cyl(.08, .08, .08, '#ff5ad0', s * .14, 1.22, -.45, { rx: PI / 2, em: .7 }); k.part(0).box(.44, .34, .24, '#4b5563', 0, .9, .34).cyl(.03, .03, .5, STEEL, 0, 1.2, .38).box(1.1, .02, .1, STEEL, 0, 1.45, .38, { b: 0 }).box(.1, .02, 1.1, STEEL, 0, 1.45, .38, { b: 0 }); for (const s of [-1, 1]) k.cyl(.06, .06, .4, DARK, s * .28, .42, -.3, { rx: PI / 2 }).sph(.05, PURP, s * .28, .42, -.52, { em: .9 }); return k.done({ ao: .3 }); },
-  tosser() { const k = kit(); duck(k, { c: '#d8c39a', belly: '#f4e6c8', w: '#b89e70' }); k.part(1, 0, 1.02, -.16).cyl(.26, .24, .2, '#ffffff', 0, 1.42, -.16).sph(.32, '#ffffff', 0, 1.6, -.16, { sy: .6 }); k.part(0).box(.62, .5, .3, WOOD2, 0, .82, .42, { b: .06 }); for (let i = 0; i < 4; i++) k.cyl(.07, .07, .62, '#d99a4a', -.2 + i * .13, 1.14, .42 + (i % 2) * .08, { rz: (i - 1.5) * .12, rx: .1 }); k.part(4, .4, .78, 0).sph(.17, '#c98a3a', .56, .66, -.36, { sx: .8, sz: 1.4 }); return k.done({ ao: .5 }); },
-  knight() { const k = kit(); duck(k, { c: '#e9e4d8', belly: '#aab4c2', w: '#8f9bab' }); k.part(0).sph(.5, '#a5b0be', 0, .66, -.02, { sx: .95, sy: .74, sz: 1.02, seg: 18 }).tor(.47, .035, BRASS, 0, .6, 0, { rx: PI / 2 }); k.part(1, 0, 1.02, -.16).cyl(.33, .36, .56, '#b9c3d0', 0, 1.22, -.18, { seg: 18 }).box(.5, .05, .06, '#120818', 0, 1.24, -.5, { b: 0 }).box(.4, .03, .03, '#ff4ad0', 0, 1.24, -.525, { em: .9, b: 0 }).box(.05, .22, .5, PURP, 0, 1.6, -.14, { b: .02 }); k.part(5, -.4, .78, 0).box(.95, 1.25, .1, '#6b7688', -.12, .72, -.66, { b: .05 }).box(.12, 1.1, .05, BRASS, -.12, .72, -.73, { b: .02 }).box(.82, .12, .05, BRASS, -.12, .86, -.73, { b: .02 }).sph(.13, PURP, -.12, .86, -.75, { em: .6, sz: .5 }); k.part(4, .4, .78, 0).cyl(.03, .03, 1.3, WOOD, .6, .8, -.2, { rx: -.5 }).cyl(0, .09, .3, STEEL, .6, 1.42, -.54, { rx: -.5 }); return k.done({ ao: .5 }); },
-  pim() { const k = kit(); duck(k, { c: '#e6dcc4', belly: '#fff6e0', nice: 1, eye: '#4ab8ff', brow: '#b8a888' }); k.part(0).tor(.24, .075, '#8a8f98', 0, .95, -.14, { rx: PI / 2 }).box(.14, .4, .06, '#8a8f98', .12, .74, -.42, { rz: .12, b: .03 }); k.part(4, .4, .78, 0).cyl(.045, .045, .5, '#5aa0ff', .5, .74, -.42, { rx: PI / 2 }).sph(.08, '#ffe08a', .5, .74, -.68, { em: .7 }); return k.done({ ao: .5 }); },
-  quack() { const k = kit(); duck(k, { c: '#f4cf4a', belly: '#ffe89a', nice: 1, eye: '#4ab8ff', brow: '#8a6a2a' }); k.part(1, 0, 1.02, -.16).cyl(.3, .36, .42, '#9aa6b4', 0, 1.5, -.18, { seg: 18 }).tor(.36, .03, '#c8d2de', 0, 1.3, -.18, { rx: PI / 2 }).tor(.3, .02, '#6a7684', 0, 1.7, -.18, { rx: PI / 2 }); return k.done({ ao: .5 }); },
-  count() { const k = kit(); duck(k, { c: '#e8e4f0', belly: '#ffffff', w: '#2a1a2e', eye: '#ff3a4a', brow: '#141018' }); k.part(0).cyl(.52, .3, .5, '#7a1020', 0, .98, .1, { open: 1, seg: 14, rx: -.2 }).cyl(.54, .32, .5, '#1a1020', 0, .97, .12, { open: 1, seg: 14, rx: -.2 }); k.part(1, 0, 1.02, -.16).sph(.31, '#141018', 0, 1.24, -.16, { sy: .75 }).cyl(0, .09, .2, '#141018', 0, 1.3, -.44, { rx: PI * .8 }); for (const s of [-1, 1]) k.cyl(.022, 0, .09, '#ffffff', s * .07, 1.0, -.6, {}); return k.done({ ao: .5 }); },
-  orange() { const k = kit(); duck(k, { c: '#e6dcc4', belly: '#fff6e0', nice: 1, eye: '#4ab8ff', brow: '#b8a888' }); k.part(0).tor(.24, .08, '#ff8a1a', 0, .95, -.14, { rx: PI / 2 }).box(.14, .4, .06, '#ff8a1a', .12, .74, -.42, { rz: .12, b: .03 }); return k.done({ ao: .5 }); },
-};
-
-// ---- people: 0 body, 1 head, 2 and 3 legs, 4 left arm, 5 right arm and gun, 6 and 7 wings ----
-function person(k, o) {
-  k.made('cloth').part(0).box(.56, .62, .36, o.a, 0, 1.02, 0, { b: .12, taper: 1.12 }).box(.5, .2, .34, o.pants || '#3a3440', 0, .7, 0, { b: .07 }).box(.58, .08, .38, o.trim, 0, .78, 0, { b: .03 }).box(.12, .12, .06, o.trim, 0, .78, -.19, { b: .02 });
-  k.box(.42, .34, .1, o.hi, 0, 1.12, -.17, { b: .05 }).sph(.075, o.color || o.trim, 0, 1.13, -.24, { em: .6, sz: .5 });
-  for (const s of [-1, 1]) k.sph(.19, o.hi, s * .37, 1.27, 0, { sy: .8 }).tor(.15, .025, o.trim, s * .38, 1.22, 0, { rx: PI / 2 });
-  k.made('paint').part(1, 0, 1.36, 0).box(.5, .5, .46, o.skin, 0, 1.64, -.01, { b: .17 });
-  for (const s of [-1, 1]) k.sph(.055, '#ffffff', s * .12, 1.66, -.235, { sz: .5, seg: 8, rows: 6 }).sph(.034, '#1a1014', s * .12, 1.66, -.262, { sz: .5, seg: 8, rows: 6 }).box(.12, .035, .04, o.hair, s * .12, 1.755, -.235, { rz: s * (o.soft ? -.2 : .3), b: .01 }).sph(.06, o.skin, s * .26, 1.62, 0, { sx: .5 });
-  k.sph(.045, o.skin, 0, 1.6, -.26);
-  const H = o.hair; k.made('bark');
-  if (o.helmet) k.sph(.31, o.helmet, 0, 1.74, 0, { sy: .85, seg: 16 }).cyl(.34, .35, .05, o.helmet, 0, 1.72, 0, { seg: 18 }).box(.36, .05, .1, o.trim, 0, 1.76, -.29, { b: .02 });
-  else if (o.style === 'short') k.box(.54, .2, .5, H, 0, 1.87, .01, { b: .09 }).box(.54, .26, .14, H, 0, 1.74, .19, { b: .06 }).box(.4, .1, .12, H, .03, 1.9, -.2, { b: .04, rx: .3 });
-  else if (o.style === 'mullet') k.box(.54, .18, .5, H, 0, 1.87, .01, { b: .08 }).box(.52, .62, .16, H, 0, 1.6, .22, { b: .07 }).box(.44, .1, .14, H, 0, 1.92, -.16, { b: .04 });
-  else if (o.style === 'buzz') k.box(.52, .13, .48, H, 0, 1.86, .01, { b: .06 });
-  else if (o.style === 'spiky') { k.box(.52, .14, .48, H, 0, 1.86, .01, { b: .06 }); for (let i = 0; i < 9; i++) k.cyl(0, .09, .3, H, -.18 + (i % 3) * .18, 2, -.16 + (i / 3 | 0) * .16, { seg: 5, rx: -.25 + (i / 3 | 0) * .25, rz: -((i % 3) - 1) * .4 }); }
-  else if (o.style === 'bald') k.sph(.27, o.skin, 0, 1.8, .0, { sy: .55, sx: .95, sz: .88, seg: 16 }).sph(.06, '#ffffff', -.11, 1.94, -.06, { sy: .25, sx: 1.3, em: .35, seg: 8, rows: 5 });
-  if (o.band) k.box(.54, .1, .5, o.band, 0, 1.8, 0, { b: .04 }).box(.06, .2, .05, o.band, .14, 1.72, .27, { rz: .3, b: .02 }).box(.06, .24, .05, o.band, .2, 1.7, .27, { rz: .6, b: .02 });
-  if (o.beard === 'stub') k.box(.44, .16, .1, o.stub, 0, 1.47, -.2, { b: .05 });
-  if (o.beard === 'two') for (const s of [-1, 1]) k.cyl(.1, .02, .5, o.stub, s * .13, 1.32, -.24, { rz: s * .16, seg: 8 }).tor(.05, .018, BRASS, s * .155, 1.2, -.25, { rx: PI / 2 });
-  if (o.beard === 'stache') k.box(.26, .06, .06, o.stub, 0, 1.54, -.26, { b: .02 });
-  k.made('cloth'); for (const s of [-1, 1]) k.part(s < 0 ? 2 : 3, s * .15, .64, 0).box(.2, .4, .22, o.pants || '#3a3440', s * .15, .42, 0, { b: .06 }).box(.23, .24, .32, o.boots, s * .15, .12, -.04, { b: .06 });
-  k.part(4, -.38, 1.22, 0).box(.17, .42, .18, o.a, -.4, 1.04, 0, { b: .06 }).box(.19, .18, .2, o.hi, -.4, .82, 0, { b: .05 }).sph(.1, o.skin, -.4, .72, 0);
-  k.part(5, .38, 1.22, 0).box(.17, .18, .42, o.a, .4, 1.2, -.2, { b: .06 }).box(.2, .2, .18, o.hi, .4, 1.2, -.42, { b: .05 }).sph(.1, o.skin, .4, 1.2, -.54);
-  const g = o.gun; k.made(null);
-  if (g === 'mini') { k.box(.24, .26, .5, '#5a2018', .4, 1.22, -.7).cyl(.17, .17, .1, BRASS, .4, 1.22, -.98, { rx: PI / 2 }); for (let i = 0; i < 6; i++) k.cyl(.035, .035, .8, STEEL, .4 + Math.cos(i * PI / 3) * .1, 1.22 + Math.sin(i * PI / 3) * .1, -1.3, { rx: PI / 2, seg: 6 }); k.sph(.06, ORANGE, .4, 1.38, -.72, { em: .8 }); }
-  if (g === 'rifle') k.box(.1, .16, .5, WOOD, .4, 1.22, -.62).cyl(.04, .04, .6, DARK, .4, 1.26, -1.05, { rx: PI / 2 }).box(.08, .2, .1, DARK, .4, 1.08, -.72);
-  if (g === 'smg') k.box(.1, .16, .4, DARK, .4, 1.24, -.7).cyl(.04, .04, .4, STEEL, .4, 1.26, -1.02, { rx: PI / 2 }).box(.07, .26, .1, DARK, .4, 1.06, -.72);
-  if (g === 'saber') k.cyl(.045, .045, .3, STEEL, .4, 1.22, -.66, { rx: PI / 2 }).cyl(.05, .05, 1.5, '#7dff9a', .4, 1.22, -1.56, { rx: PI / 2, em: 1 });
-  if (g === 'staff') k.cyl(.04, .04, 1.9, '#6a4a8a', .4, 1.3, -.56, { rx: .12 }).sph(.15, '#3ae07a', .4, 2.3, -.68, { em: .9, seg: 6, rows: 4 });
-  if (g === 'brush') k.cyl(.05, .05, 1.5, WOOD, .4, 1.24, -.9, { rx: PI / 2 }).cyl(.12, .08, .3, '#ff8a1a', .4, 1.24, -1.74, { rx: -PI / 2, em: .5 });
-  if (g === 'ball') k.sph(.21, '#ff8a2a', .4, 1.3, -.74, { em: .1, seg: 14 }).tor(.213, .012, '#2a1408', .4, 1.3, -.74).tor(.213, .012, '#2a1408', .4, 1.3, -.74, { ry: PI / 2 });
-  if (g === 'snack') k.box(.3, .2, .24, '#ffffff', .4, 1.26, -.7, { b: .04 }).box(.2, .06, .01, '#e0304a', .4, 1.26, -.825, { b: 0 }).box(.06, .16, .01, '#e0304a', .4, 1.26, -.826, { b: 0 }).sph(.1, '#d99a4a', .36, 1.4, -.7, { sy: .6 }).sph(.07, '#e0304a', .48, 1.4, -.68);
-  if (g === 'fists') k.box(.26, .24, .28, '#c8302a', .4, 1.2, -.6, { b: .1 }).box(.2, .05, .29, '#ffd04a', .4, 1.2, -.6, { b: .02 });
-  if (g === 'balloon') k.sph(.19, '#4ad0ff', .4, 1.34, -.7, { sy: 1.15, em: .15, seg: 14 }).cyl(0, .05, .06, '#4ad0ff', .4, 1.1, -.7, { seg: 6 });
-  if (o.wings) for (const s of [-1, 1]) k.part(s < 0 ? 6 : 7, 0, 1.2, .2).sph(.5, '#ff8a1a', s * .55, 1.5, .22, { sz: .05, sy: .95, em: .25 }).sph(.34, '#ffb04a', s * .45, .95, .22, { sz: .05, em: .25 }).tor(.46, .04, '#1a1014', s * .55, 1.5, .22, {});
-}
-export const PEOPLE = {
-  crew() { const k = kit(); person(k, { a: '#6a5a3a', hi: '#8a7a4e', trim: '#e3a83a', color: '#ff5a2a', skin: '#d9a07a', hair: '#3a2418', boots: '#2a2018', helmet: '#b8341f', gun: 'rifle' }); return k.done({ ao: .5 }); },
-  queen() { const k = kit(); person(k, { soft: 1, a: '#5b7fd6', hi: '#86a4ea', trim: '#ffffff', color: '#ffd04a', skin: '#f5c8a0', hair: '#f4d35e', boots: '#ffd6e8', style: 'mullet', pants: '#4a6cc0' }); k.part(0).cyl(.3, .62, .72, '#5b7fd6', 0, .42, 0, { seg: 18 }).cyl(.62, .63, .08, '#ffffff', 0, .07, 0, { seg: 18 }); k.part(1, 0, 1.36, 0); for (const s of [-1, 1]) k.box(.12, .72, .3, '#f4d35e', s * .29, 1.5, .06, { b: .05 }); k.box(.46, .9, .12, '#f4d35e', 0, 1.46, .27, { b: .05 }).cyl(.25, .22, .14, '#ffd04a', 0, 2.02, 0, { open: 1, seg: 10, em: .25 }); for (let i = 0; i < 5; i++) k.sph(.045, '#ff4a8a', Math.cos(i * 1.257) * .24, 2.12, Math.sin(i * 1.257) * .24, { em: .5 }); return k.done({ ao: .4 }); },
-};
-// the squad: same people as the crew in Dacius Rage 2
-const EXTRA = {
-  skater(k) { k.part(1, 0, 1.36, 0).sph(.3, '#d8303a', 0, 1.82, .02, { sy: .6, seg: 14 }).box(.4, .04, .26, '#d8303a', 0, 1.82, .34, { b: .015 }); k.part(0).box(.3, .95, .07, '#ff5ab0', 0, 1.06, .27, { b: .03, rz: .5 }); for (const t of [-1, 1]) k.cyl(.05, .05, .3, '#ffffff', t * -.16, 1.06 + t * .3, .34, { rz: PI / 2 + .5, seg: 8 }); },
-  sniper(k) { k.part(1, 0, 1.36, 0).box(.54, .24, .52, '#22222a', 0, 1.84, .01, { b: .1 }); for (const s of [-1, 1]) k.cyl(0, .12, .24, '#22222a', s * .17, 2.04, 0, { seg: 4, rz: -s * .18 }).cyl(0, .06, .14, '#ff8aa0', s * .17, 2.02, -.05, { seg: 4, rz: -s * .18 }); k.part(0).tor(.16, .04, '#22222a', .3, .72, .3, { arc: 4, ry: .4 }); },
-  medic(k) { k.part(1, 0, 1.36, 0).cyl(.28, .26, .2, '#ffffff', 0, 1.98, 0, { seg: 16 }).sph(.3, '#ffffff', 0, 2.12, 0, { sy: .5, seg: 14 }).box(.14, .05, .02, '#e0304a', 0, 1.99, -.28, { b: 0 }).box(.05, .14, .02, '#e0304a', 0, 1.99, -.281, { b: 0 }); k.part(0).box(.44, .46, .22, '#e0304a', 0, 1.08, .28, { b: .06 }).box(.24, .08, .02, '#ffffff', 0, 1.08, .4, { b: 0 }).box(.08, .24, .02, '#ffffff', 0, 1.08, .401, { b: 0 }); },
-  bruiser(k) { k.part(0).sph(.34, '#8a5a32', 0, .98, -.08, { sy: .9, sz: .8 }).box(.6, .09, .42, '#2a2018', 0, .78, 0, { b: .03 }); k.part(4, -.38, 1.22, 0).box(.28, .26, .3, '#c8302a', -.4, .74, 0, { b: .1 }); },
-  balloon(k) { k.part(0); for (const [x, y, c] of [[-.2, 1.9, '#ff5a8a'], [.16, 2.12, '#4ad0ff'], [.02, 1.66, '#ffd04a']]) k.sph(.17, c, x, y - .4, .42, { sy: 1.15, em: .15, seg: 12 }); },
-  hooper(k) { k.part(0).box(.26, .3, .02, '#ffffff', 0, 1.06, .2, { b: 0 }).box(.09, .2, .02, '#ff8a1a', 0, 1.06, .212, { b: 0 }); k.part(4, -.38, 1.22, 0).tor(.1, .03, '#ffffff', -.4, .84, 0, { rx: PI / 2 }); },
-};
-for (const id in TROOPS) PEOPLE[id] = () => { const k = kit(); person(k, TROOPS[id]); EXTRA[id](k); return k.done({ ao: .5 }); };
-// the Echo, when it lets you see it: the shape of somebody, with two lights in it
-PEOPLE.echo = () => { const k = kit(), c = '#12062a'; k.part(0).cyl(.2, .46, 1.2, c, 0, .74, 0, { seg: 14 }).sph(.28, c, 0, 1.3, 0, { sy: .8 }).tor(.45, .035, '#a04aff', 0, .16, 0, { rx: PI / 2, em: 1, seg: 20 }).tor(.27, .018, '#7a2ae0', 0, 1.02, 0, { rx: PI / 2, em: .9, seg: 20 }); k.part(1, 0, 1.36, 0).sph(.33, c, 0, 1.66, 0, { seg: 16, rows: 12 }).tor(.345, .022, '#c07aff', 0, 1.66, .02, { em: 1, seg: 24 }); for (const s of [-1, 1]) k.sph(.062, '#f4e8ff', s * .125, 1.69, -.29, { em: 1, sy: 1.4, sz: .5, seg: 10 }); for (const s of [-1, 1]) k.part(s < 0 ? 4 : 5, s * .3, 1.22, 0).cyl(.05, .085, .6, c, s * .36, .98, 0, { seg: 9, rz: s * .14 }).sph(.075, '#a04aff', s * .41, .68, 0, { em: .7 }); return k.done({ ao: 0 }); };
-for (const id in CHAMPS) PEOPLE[id] = () => { const k = kit(); person(k, CHAMPS[id]); return k.done({ ao: .45 }); };
-
 // ---- turrets: 0 base, 1 turns, 2 turns and tips, 3 barrels that spin, 4 the wind-up key ----
 // The towers of Dacius Rage 2, copied by something that only ever saw them from outside: a stone block, a gold hoop, a shiny round body.
 const legs = (k, c = '#8a8478') => { k.part(0).box(1.7, .34, 1.7, '#9a9488', 0, .17, 0, { b: .06 }).box(1.42, .36, 1.42, c, 0, .5, 0, { b: .05 }).box(1.56, .1, 1.56, '#b3ada3', 0, .7, 0, { b: .03 }).tor(.5, .05, '#e8b030', 0, .77, 0, { rx: PI / 2, seg: 20 }); for (let i = 0; i < 4; i++) { const a = i * PI / 2; k.box(.5, .17, .05, '#7a7468', Math.sin(a) * .73 - Math.cos(a) * .28, .5, Math.cos(a) * .73 + Math.sin(a) * .28, { ry: a, b: .02 }).box(.3, .05, .06, PURP, Math.sin(a) * .86, .2, Math.cos(a) * .86, { ry: a, em: .8, b: .01 }); } };
@@ -151,7 +75,11 @@ function car(k, y, a, c, wreck) {
 
 // ---- guns in your hands. body, and one moving piece. tip: where shots leave. All point north from the grip ----
 const HANDS = { hooper: ['#ffffff', '#ff8a1a', '#d8303a'], skater: ['#1a1a22', '#2ab0a0', '#ff5ab0'], sniper: ['#ff8aa0', '#2a2a30', '#ff3a4a'], medic: ['#ffffff', '#6ac04a', '#e0304a'], bruiser: ['#c8302a', '#8a5a32', '#ffd04a'], balloon: ['#4ad0ff', '#e8c040', '#4a9ae0'] }; let H0 = HANDS.skater; // gloves, sleeves and wristband of whoever you are
-const glove = (k, x, y, z) => k.part(9).sph(.055, H0[0], x, y, z, { sz: 1.25 }).box(.09, .09, .22, H0[1], x + (x < 0 ? -.03 : .02), y - .05, z + .16, { rx: -.35, b: .03 }).tor(.05, .014, H0[2], x, y - .025, z + .07, {}).part(0);
+const glove = (k, x, y, z) => { // a hand closed round the grip, a wristband and a sleeve
+  const d = x < 0 ? -1 : 1, P = (a, b, c) => [x + a, y + b, z + c]; k.part(9).made('cloth').box(.088, .112, .07, H0[0], x, y, z + .02, { b: .03 });
+  for (let i = 0; i < 4; i++) { const h = .043 - i * .029; k.made('cloth').tube([P(.046, h, .03), P(.054, h, -.02), P(.026, h, -.052), P(-.032, h - .004, -.046)], [.0165, .0175, .017, .013], H0[0], { seg: 6, sub: 2 }).made('gloss').sph(.0145, H0[2], ...P(.058, h, .004), { sx: .6, sz: 1.3, seg: 6, rows: 4 }); }
+  k.made('cloth').tube([P(-.04, .03, .035), P(-.054, .055, 0), P(-.046, .05, -.04)], [.02, .02, .015], H0[0], { seg: 6, sub: 2 }).tube([P(0, -.03, .05), P(d * .012, -.075, .13), P(d * .03, -.15, .28), P(d * .05, -.26, .46)], [.044, .056, .068, .078], H0[1], { seg: 10, sub: 2 }).made('gloss').tube([P(0, -.034, .058), P(.003, -.05, .086)], .056, H0[2], { seg: 12, sub: 1 }).made(null).part(0);
+};
 const GUN_RAW = {
   gerald() {
     const k = kit(); k.box(.098, .1, .3, '#a83a26', 0, 0, -.05, { b: .028 }).box(.07, .03, .25, '#d0523a', 0, .06, -.06, { b: .012 }).box(.104, .022, .3, '#3b4150', 0, -.03, -.05, { b: .006 }).cyl(.06, .066, .04, BRASS, 0, 0, -.215, { rx: PI / 2, seg: 18 }).cyl(.044, .05, .03, STEEL, 0, 0, .108, { rx: PI / 2, seg: 16 }).cyl(.02, .024, .03, BRASS, 0, 0, .13, { rx: PI / 2, seg: 12 }).tor(.05, .007, BRASS, 0, 0, .1, { seg: 18 });

@@ -37,7 +37,7 @@ Pick the most visible weak spot, change it, render all six outposts at phone siz
 - Loop 3: things that glow light up what is round them (`js/glow.js`): lamps, windows, crystals, smokers, burning drums and wrecks, tents, shots, gems, blasts, and turrets go red as they wind up. Light from what never moves is worked out once into the ground's shade map, with shadows, so it costs nothing per frame; the strongest six (three on a slow phone) reach ducks, crew, props and grass, and shine back off puddles. It replaced two full point lights. Soft haze round lamps and crystals. The junkyard got a cool sky so its shade reads blue, the fifth outpost got a real sunset, the void got wet mirror ground. Working it out takes under 50 ms at load. All six outposts won by the bot.
 - Loop 4: wild ducks cross the sky in a V, shooting stars on the starry outposts, warmer sun and clearer air on the first and fourth outposts, and a blast right beside you no longer whites out the screen. All six outposts won by the bot.
 - Loop 5: shock waves along the ground have ragged, dusty edges instead of flat pink bands, and soften when they are right at your feet. All six outposts won by the bot. Northern lights are smooth curtains now, with no stripes.
-- Loop 6: sunbeams cut by real shadows (marched in the corner shade pass at half size: 14 steps on full, 6 on middle, off on light and from gear 2), far mountains on five outposts, a moon and moonlight ahead of you on the snow outpost, a faint clock face as wide as the sky in the void, slow far lightning over the fifth outpost, round stars that no longer stretch, a truly black hole with a hotter disk and two jets, and air that ripples after a blast. The sun and lamps now glint in puddles instead of blinding you, and hub caps lost their red specks. A frame costs about a tenth more on the middle setting and the speed governor covers it.
+- Loop 6: far mountains on five outposts, a moon and moonlight ahead of you on the snow outpost, a faint clock face as wide as the sky in the void, slow far lightning over the fifth outpost, round stars that no longer stretch, a truly black hole with a hotter disk and two jets, and air that ripples after a blast. The sun and lamps now glint in puddles instead of blinding you, and hub caps lost their red specks. Its own sunbeams were dropped for the mist below, which does the same job. That mist never compiled (a `#define` in the middle of a line), which left the whole picture black on middle and full quality: fixed, and made thinner on the first and fifth outposts.
 
 ## Loop: yellow objectives (Dec 25)
 
@@ -45,3 +45,30 @@ Pick the most visible weak spot, change it, render all six outposts at phone siz
 - Now every target keeps its own pointer, it sits on its target exactly, and it parks at the side to turn to. 0 to 3 jumps in two minutes.
 - Pointers are ready-made pictures with no filters or clip paths: phones can leave a smear behind moving elements that use those. Smearing not reproduced here (no iPhone).
 - Shooting stars and the guide's yellow trail no longer share a timer (outposts 3 and 6). The trail is calmer and does not spin.
+
+## Loop: characters (Dec 25)
+
+- Every person is new (`js/people.js`): smooth sculpted bodies, real faces with eyes that catch the light, hair, clothes, armour and hands. Six teammates, six champions, Queen L, the crew and the Echo. Friends have a cool bright edge, ducks a purple one, so sides read at a glance.
+- Every duck is new (`js/ducks.js`): feathered wings and tails, bills, webbed feet, and a job you can read from far off: tin hat and club, beret and pop gun, cocked hat and horn, goggles and rotor, baker, knight.
+- First person hands have fingers, a wristband and a sleeve in your teammate's colours. A friend right against the camera fades instead of filling the screen.
+- Heavier than before (a person 12 to 21 thousand triangles, a duck 6 to 8), still one draw per kind. All six outposts won by the bot.
+
+## Loop: the graphics list (Dec 25)
+
+Ben's list, item by item. Real = the actual technique, running in the game.
+
+| Item | State | Where |
+|---|---|---|
+| Procedural noise | real, was in | `noiseTex`, all 12 materials in `surface.js` |
+| Normal and roughness maps | real, was in | material array, triplanar, `surf` and `bump` |
+| Ambient occlusion | real, was in | screen space (`mAO`) plus baked ground shade |
+| Soft directional shadows | real, new | `SHADOW` in `passes.js`: crisp at the foot, softer the further the thing is from what it shades |
+| Subsurface scattering | look-alike, stronger | light soaks through leaves, feathers, skin and snow (wrap and back light, no blur pass) |
+| Planar reflection | real, new | `Mirror`: the world drawn again from under the water line, in the lake and in puddles. Every outpost has some wet ground now |
+| Caustics | look-alike, new | `caus`: moving noise ridges on the lake bed, on what stands by water, and thrown up from puddles |
+| Fresnel rim | real, stronger | cool edge from the sky, warm edge on anything between you and the sun |
+| Emissive bloom | real, was in | `mBright`, `mDown`, `mUp` |
+| Volumetric fog | real, new | `MIST`: marches each line of sight through drifting mist, asks the shadow map at every step |
+| ACES | real, now the full curve | `aces` in `mFin` (was a short approximation) |
+
+Slow phones: the mirror goes first (gear 1), then corner shade, then mist and smooth edges. Low quality has neither mirror nor mist.

@@ -28,10 +28,12 @@ Runs every check side by side: map shapes, models, and a bot that plays all six 
 | `js/loot.js` | XP gems that ducks drop, levels inside a run, the pick of three |
 | `js/layout.js` | **Data + logic:** the six maps (path, turrets, waves), heights, boxes, rays, the map ducks walk by |
 | `js/world.js` | How each place looks (`LOOKS`), props, grass, gates, flags |
-| `js/gfx.js` | Renderer, sky (mountains, moon, clock) and black hole, sunbeams, materials, post effects, `govern` makes the picture match the gear |
+| `js/gfx.js` | Renderer, sky (mountains, moon, clock) and black hole, materials, post effects, `govern` makes the picture match the gear |
 | `js/glow.js` | Light from lamps, fires, crystals, shots and gems: baked into the ground, plus the nearest few on everything else |
+| `js/passes.js` | Mirror (planar reflection), mist (light in the air), soft shadows, moving water light. Layer 1 = seen by you but not by the mirror (grass, gun, water). Never let a pass read the picture it is drawing into: phones refuse |
 | `js/pace.js` | The speed governor: seven gears from full look to old phone, a steady 30 when 60 is out of reach. `test/pace.mjs` drives it with pretend phones |
-| `js/geo.js`, `js/models.js` | Shape kit and all models. One instanced draw per kind; walking is done in the vertex shader |
+| `js/geo.js`, `js/models.js` | Shape kit (boxes and balls, plus `loft`, `wrap`, `tube`, `on` for smooth bodies, clothes and hair); turrets, props, guns, gloves. One instanced draw per kind; walking is done in the vertex shader |
+| `js/people.js`, `js/ducks.js` | Every person (teammates `SQUAD`, champions and the rest `HERO`) and every duck. `k.made('skin' or 'gloss' or 'hair' or 'eye' or 'cloth' ...)` says what a piece is made of; part numbers match `RIG` in gfx.js |
 | `js/game.js` | A run: points, waves, checkpoints, the hole, winning. States: push, crack, hold, shut; outpost 5 adds anchor and jump; 6 ends in the boss |
 | `js/player.js`, `js/guns.js` | Moving, crouch, ladders (`L.ladders`), guided look (`p.look`), aim help, shooting, reload. A gun at level 4 is gold (`gild`) |
 | `js/foes.js`, `js/turrets.js`, `js/boss.js` | The other side |
