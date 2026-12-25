@@ -41,10 +41,20 @@ const RIG = [`void rig(inout vec3 p, inout vec3 n){}`,
     if(aPart<1.5||aPart>3.5){ float r=w*.13*iA.y+st*sin(uTime*7.+iA.x)*.08; rZ(p,r); rZ(n,r); p.y+=abs(cos(iA.x))*.07*iA.y; }
     p.y*=1.-.3*st; p.xz*=1.+.12*st; }
   #elif RIG==2
-  void rig(inout vec3 p, inout vec3 n){ float w=sin(iA.x);
-    if(aPart>.5){ p-=aPiv; float a=0.; if(aPart<1.5) a=iA.z*.6; else if(aPart<3.5) a=(aPart<2.5?1.:-1.)*w*iA.y*.85; else if(aPart<4.5) a=iB.w>.01?-2.7*iB.w:(-.9+iA.z+w*.12*iA.y); else if(aPart<5.5) a=iB.w>.01?-2.7*iB.w:(iA.z-iA.w*.18); else a=0.; 
-      if(aPart>5.5){ float f=(aPart<6.5?1.:-1.)*(.5+.5*sin(uTime*13.)); rY(p,f); rY(n,f);} else { rX(p,a); rX(n,a);} p+=aPiv; }
-    if(aPart<1.5||aPart>3.5) p.y+=abs(cos(iA.x))*.05*iA.y; }
+  // 0 body, 1 head, 2 3 legs (knees bend), 4 free arm, 5 gun arms, 6 7 wings, 8 cloth that hangs, 9 throwing arm, 10 tail
+  void rig(inout vec3 p, inout vec3 n){ float w=sin(iA.x),am=iA.y,q=uTime*1.7+instanceMatrix[3].x*.7+instanceMatrix[3].z; float br=sin(q)*(1.-am*.8);
+    if(aPart>.5){ p-=aPiv; float a=0.;
+      if(aPart<1.5){ a=iA.z*.6+br*.02+am*.1; float t=sin(q*.37)*.16*(1.-am)-w*am*.1; rY(p,t); rY(n,t); }
+      else if(aPart<3.5){ float g=aPart<2.5?1.:-1.; float f=smoothstep(-.27,-.41,p.y)*-(.12+1.15*max(0.,g*cos(iA.x)))*am; p.y+=.34; rX(p,f); p.y-=.34; rX(n,f); a=g*w*am*.82+.05*am; }
+      else if(aPart<4.5) a=iB.w>.01?2.5*iB.w:iA.z*.4+w*am*.7+br*.03;
+      else if(aPart<5.5){ a=(iB.w>.01?1.15*iB.w:0.)+iA.z+iA.w*.05+am*.1+br*.012; p.z+=iA.w*.035; }
+      else if(aPart<7.5){ float f=(aPart<6.5?1.:-1.)*(.1+.5*(.5+.5*sin(uTime*11.))); rY(p,f); rY(n,f); }
+      else if(aPart<8.5){ float d=clamp(-p.y,0.,1.2); a=-(am*.55+.05*sin(uTime*3.1-d*5.+iA.x)*(1.+am*2.))*(.35+d); float t=sin(q*1.3-d*4.)*.07*d; rZ(p,t); }
+      else if(aPart<9.5){ a=(iB.w>.01?1.15*iB.w:0.)+iA.z+iA.w*.16+am*.1-w*am*.12+br*.02; p.z-=iA.w*.075; }
+      else { float d=length(p); float t=sin(uTime*2.3-d*3.+q*.2)*.3*d; rY(p,t); rZ(p,sin(uTime*1.7-d*2.)*.1*d); }
+      rX(p,a); rX(n,a); p+=aPiv; }
+    if(aPart<1.5||aPart>3.5){ float h=clamp((p.y-.8)*2.,0.,1.),t=w*am*.2*h; rY(p,t); rY(n,t); float l=-.13*am; p.y-=.78; rX(p,l); rX(n,l); p.y+=.78; p.x+=w*am*.025; p.y+=br*.008*h; p.y+=abs(cos(iA.x))*.05*am-.015*am; }
+  }
   #else
   void rig(inout vec3 p, inout vec3 n){ if(aPart>.5){ if(aPart>2.5&&aPart<3.5){ p-=aPiv; rZ(p,iA.z); rZ(n,iA.z); p+=aPiv; } if(aPart>3.5){ p-=aPiv; float a=uTime*(iB.z>.5?0.:2.4); rZ(p,a); rZ(n,a); p+=aPiv; } else if(aPart>1.5){ p-=aPiv; p.z-=iA.w*.16; rX(p,iA.y); rX(n,iA.y); p+=aPiv; } rY(p,iA.x); rY(n,iA.x); if(iB.z>.5){ rX(p,.5); rX(n,.5); p.y-=.12; } } }
   #endif`];
@@ -134,7 +144,9 @@ export function skin(o = {}) {
         #ifdef WIND
           if(vCard.x<2.){ float t=texture(uMat,vec3(vCard.xy*.42+vCard.z,7.)).b; float l=length(vCard.xy); if(t*1.5-l*l*.95<.02) discard; diffuseColor.rgb*=.5+1.1*t; sRgh=.7; sShn=0.; gN=.5; } else
         #endif
-        { vec4 t=surf(sp,nn,sM,vAx,sk,sG); gN=t.b; vec3 c0=diffuseColor.rgb; diffuseColor.rgb*=vEm>0.?vec3(1.):vec3(.12+1.76*t.b);
+        if(sM>11){ // people: skin, glossy plates, hair, eyes. No scratches on a face
+          gN=.5; if(sM==12) sRgh=.5; else if(sM==13){ sRgh=.24; sMet=.12; } else if(sM==14){ float st=texture2D(uNoise,vec2(atan(vL.x,vL.z)*1.9+vL.x*2.,vL.y*.22)).g; diffuseColor.rgb*=.5+st; sRgh=.42; } else sRgh=.08; }
+        else { vec4 t=surf(sp,nn,sM,vAx,sM==5?2.7:sk,sG); if(sM==5){ sG*=.3; t.b=mix(.52,t.b,.34); } gN=t.b; vec3 c0=diffuseColor.rgb; diffuseColor.rgb*=vEm>0.?vec3(1.):vec3(.12+1.76*t.b);
           if(sM==0) sRgh+=(t.a-.5)*.35;
           else if(sM==1) sRgh=.5+t.a*.4;
           else if(sM==3){ float st=max(c0.r,max(c0.g,c0.b))-min(c0.r,min(c0.g,c0.b)); float ru=t.a*uRust*step(st,.16)*smoothstep(.012,.05,max(c0.r,max(c0.g,c0.b)));
@@ -160,6 +172,9 @@ export function skin(o = {}) {
         #if RIG==1
           reflectedLight.directDiffuse+=diffuseColor.rgb*uSunCol*bk*.25*cl;
         #endif
+        #if RIG==2
+          if(sM==12){ float nl=dot(normal,normalize((viewMatrix*vec4(uSun,0.)).xyz)); reflectedLight.directDiffuse+=diffuseColor.rgb*uSunCol*vec3(1.,.32,.16)*smoothstep(-.45,.1,nl)*smoothstep(.55,.0,nl)*.16*cl; reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.1,.06,.045); }
+        #endif
         }
         { vec3 gn=inverseTransformDirection(normal,viewMatrix),gs,gv=normalize(vW-cameraPosition);
         #ifdef GROUND
@@ -179,7 +194,8 @@ export function skin(o = {}) {
         float bd=.5+.5*sin(vW.y*22.-uTime*7.); totalEmissiveRadiance+=uEcho*(fr*.38+bd*bd*.02)*(1.-vFx.y); totalEmissiveRadiance+=vec3(1.,.6,.15)*fr*.5*vFx.y;
         if(vFx.x>=0.) totalEmissiveRadiance+=vec3(1.)*vFx.x; else { float ds=texture2D(uNoise,vL.xy*.6+vL.z*.3).g; float e=ds+vFx.x*1.05; if(e<0.) discard; totalEmissiveRadiance+=uEcho*smoothstep(.16,0.,e)*4.; }
       #elif RIG==2
-        totalEmissiveRadiance+=vec3(1.)*max(0.,vFx.x)*.8;
+        { float nd=length(vViewPosition); if(nd<2.3&&fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))>smoothstep(.9,2.3,nd)) discard; } // never fill the screen with a shoulder
+        totalEmissiveRadiance+=vec3(1.)*max(0.,vFx.x)*.8; { float up=.45+.55*clamp(inverseTransformDirection(normal,viewMatrix).y+.4,0.,1.); totalEmissiveRadiance+=vec3(.3,.8,1.)*fr*fr*up*.55+(diffuseColor.rgb+.04)*fr*.4; } // your side has a cool bright edge
       #elif RIG==3
         vec3 sc=vFx.w>.5?vec3(.25,1.,.55):vec3(1.,.12,.3); totalEmissiveRadiance+=vec3(1.)*max(0.,vFx.x)*.8+sc*vEm*(vFx.y<.5?.7+vFx.z*5.:0.)+(vFx.w>.5?vec3(.1,.5,.3):uEcho)*fr*.4; if(vFx.y>.5) diffuseColor.rgb*=.22;
       #endif`)

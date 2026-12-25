@@ -44,3 +44,10 @@ Pick the most visible weak spot, change it, render all six outposts at phone siz
 - Now every target keeps its own pointer, it sits on its target exactly, and it parks at the side to turn to. 0 to 3 jumps in two minutes.
 - Pointers are ready-made pictures with no filters or clip paths: phones can leave a smear behind moving elements that use those. Smearing not reproduced here (no iPhone).
 - Shooting stars and the guide's yellow trail no longer share a timer (outposts 3 and 6). The trail is calmer and does not spin.
+
+## Loop: characters (Dec 25)
+
+- Every person is new (`js/people.js`): smooth sculpted bodies, real faces with eyes that catch the light, hair, clothes, armour and hands. Six teammates, six champions, Queen L, the crew and the Echo. Friends have a cool bright edge, ducks a purple one, so sides read at a glance.
+- Every duck is new (`js/ducks.js`): feathered wings and tails, bills, webbed feet, and a job you can read from far off: tin hat and club, beret and pop gun, cocked hat and horn, goggles and rotor, baker, knight.
+- First person hands have fingers, a wristband and a sleeve in your teammate's colours. A friend right against the camera fades instead of filling the screen.
+- Heavier than before (a person 12 to 21 thousand triangles, a duck 6 to 8), still one draw per kind. All six outposts won by the bot.
