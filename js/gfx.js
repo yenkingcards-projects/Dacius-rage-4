@@ -4,6 +4,7 @@ import { Pace, GEARS } from './pace.js';
 import * as T from '../lib/three.min.js';
 import { clamp, damp, fbm, noise } from './math.js';
 import { surfaces } from './surface.js';
+import { Guard } from './guard.js';
 import { Mirror, MIST, SOFTEN, SHADOW, CAUS } from './passes.js';
 
 export const U = {
@@ -292,25 +293,25 @@ export class Gfx {
     this.mAB = pass(`uniform sampler2D t; uniform vec2 px; void main(){ vec2 c=texture2D(t,v).rg; float a=c.r,w=1.; for(int j=-1;j<2;j++) for(int i=-1;i<2;i++){ if(i==0&&j==0) continue; vec2 s=texture2D(t,v+vec2(float(i),float(j))*px*1.35).rg; float k=max(0.,1.-abs(s.g-c.g)/(c.g*.06+.05)); a+=s.r*k; w+=k; } gl_FragColor=vec4(a/w,0.,0.,1.); }`, { t: { value: null }, px: { value: new T.Vector2() } });
     const mi = this.M = { t: { value: null }, uNoise: U.uNoise, uTan: { value: new T.Vector2() }, uCam: { value: null }, uShT: U.uShT, uShM: U.uShM, uTime: U.uTime, uSun: U.uSun, uSunCol: U.uSunCol, uC: { value: new T.Color(1, 1, 1) }, uAmb: { value: new T.Color(0, 0, 0) }, uMist: { value: new T.Vector4(0, .5, 0, 1) } };
     this.mMist = pass('#define STEPS ' + (q > 1 ? 12 : 8) + '\n' + MIST, mi); this.mSoft = pass(SOFTEN, { t: { value: null }, px: { value: new T.Vector2() } });
-    this.F = { fog: { value: null }, uFogOn: { value: 0 }, ao: { value: BLANK }, uPx: { value: new T.Vector2() }, uShp: { value: .35 }, uFl: { value: .8 }, t: { value: null }, b: { value: null }, uE: { value: 1 }, uBl: { value: .5 }, uSp: { value: new T.Vector3() }, uHurt: { value: 0 }, uRage: { value: 0 }, uRC: { value: new T.Color('#ff5a1a') }, uSat: { value: 1.08 }, uLift: { value: new T.Color(0, 0, 0) }, uGain: { value: new T.Color(1, 1, 1) }, uCA: { value: 0 }, uLens: { value: new T.Vector4(0, 0, 0, 0) }, uAsp: { value: 1.7 }, uFade: { value: 0 }, uFC: { value: new T.Color('#000') }, uT: U.uTime };
-    this.mFin = pass(`uniform sampler2D ao,fog; uniform float uFogOn; uniform vec2 uPx; uniform float uShp,uFl; uniform sampler2D t,b; uniform float uE,uBl,uHurt,uRage,uSat,uCA,uAsp,uFade,uT; uniform vec3 uSp,uRC,uLift,uGain,uFC; uniform vec4 uLens;
+    this.F = { fog: { value: null }, uFogOn: { value: 0 }, ao: { value: BLANK }, uPx: { value: new T.Vector2() }, uShp: { value: .35 }, uFl: { value: .8 }, t: { value: null }, b: { value: null }, uE: { value: 1 }, uBl: { value: .5 }, uSp: { value: new T.Vector3() }, uHurt: { value: 0 }, uRage: { value: 0 }, uRC: { value: new T.Color('#ff5a1a') }, uSat: { value: 1.08 }, uLift: { value: new T.Color(0, 0, 0) }, uGain: { value: new T.Color(1, 1, 1) }, uCA: { value: 0 }, uLens: { value: new T.Vector4(0, 0, 0, 0) }, uAsp: { value: 1.7 }, uFade: { value: 0 }, uFC: { value: new T.Color('#000') }, uT: U.uTime, uPb: { value: 0 } };
+    this.mFin = pass(`uniform sampler2D ao,fog; uniform float uFogOn,uPb; uniform vec2 uPx; uniform float uShp,uFl; uniform sampler2D t,b; uniform float uE,uBl,uHurt,uRage,uSat,uCA,uAsp,uFade,uT; uniform vec3 uSp,uRC,uLift,uGain,uFC; uniform vec4 uLens;
       vec3 aces(vec3 x){ x=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777)*x*1.86; vec3 a=x*(x+.0245786)-.000090537,b=x*(.983729*x+.432951)+.238081; return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*(a/b),0.,1.); } // the film curve cinemas use (ACES), in full: bright colours roll off to white instead of clipping
       void main(){ vec2 u=v,c=v-.5; if(uLens.w>0.){ vec2 q=(u-uLens.xy)*vec2(uAsp,1.); float l=length(q)+.001; u-=q/vec2(uAsp,1.)/l*uLens.w*uLens.z*uLens.z/(l+uLens.z)*.6; }
         float r2=dot(c,c); float ca=uCA*.03+uHurt*.004; vec3 x; if(ca>.0002){ vec2 o=c*r2*ca*6.; x=vec3(texture2D(t,u+o).r,texture2D(t,u).g,texture2D(t,u-o).b); } else x=texture2D(t,u).rgb;
         if(uShp>0.){ vec3 q=(texture2D(t,u+vec2(uPx.x,0.)).rgb+texture2D(t,u-vec2(uPx.x,0.)).rgb+texture2D(t,u+vec2(0.,uPx.y)).rgb+texture2D(t,u-vec2(0.,uPx.y)).rgb)*.25; vec3 d=x/(1.+x)-q/(1.+q); x=max(vec3(0.),x+clamp(d,-.12,.12)*uShp*2.4*(1.+x)); }
-        x*=mix(texture2D(ao,u).r,1.,smoothstep(1.2,3.,max(x.r,max(x.g,x.b))));
-        if(uFogOn>0.){ vec4 m=texture2D(fog,u); x=x*m.a+m.rgb; }
+        x=min(max(x,0.),vec3(400.)); float A=texture2D(ao,u).r; x*=mix(A>.02?A:1.,1.,smoothstep(1.2,3.,max(x.r,max(x.g,x.b))));
+        if(uFogOn>0.){ vec4 m=texture2D(fog,u); if(m.a>.03&&m.a<1.01) x=x*m.a+m.rgb; }
         vec3 bl=texture2D(b,u).rgb; x+=bl*uBl;
         if(uSp.z>0.){ vec2 s=(uSp.xy-u)*.11; vec3 g=vec3(0.); vec2 p=u; float w=1.; for(int i=0;i<8;i++){ p+=s; g+=texture2D(b,p).rgb*w; w*=.86; } x+=g*.016*uSp.z;
           if(uFl>0.){ vec3 sb=min(texture2D(b,uSp.xy).rgb,vec3(6.)); float vis=smoothstep(1.2,4.,max(sb.r,sb.g))*uSp.z*uFl; if(vis>.01){ vec2 A=vec2(uAsp,1.),L=.5-uSp.xy; vec3 f=vec3(0.); vec2 q; float d; q=(v-(uSp.xy+L*.62))*A; d=length(q); f+=vec3(.25,.5,.9)*smoothstep(.055,.045,d)*.10; q=(v-(uSp.xy+L*1.35))*A; d=length(q); f+=vec3(.9,.45,.2)*smoothstep(.09,.075,d)*.07; q=(v-(uSp.xy+L*1.75))*A; d=length(q); f+=vec3(.3,.9,.5)*smoothstep(.035,.02,d)*.12; q=(v-(uSp.xy+L*2.3))*A; d=length(q); f+=vec3(.6,.35,.95)*(smoothstep(.2,.17,d)*.05+smoothstep(.02,.0,abs(d-.185))*.06); q=(v-uSp.xy)*A; d=length(q); float an=atan(q.y,q.x); f+=vec3(1.,.75,.45)*(pow(max(0.,1.-d*1.7),5.)*(.35+.65*pow(abs(cos(an*6.+.4)),18.))*.5+exp(-abs(q.y)*90.)*exp(-abs(q.x)*3.2)*.22); x+=f*vis; } } }
         x*=uE; float vg=1.-r2*.62; x*=vg; float e=smoothstep(.1,.52,r2); x=mix(x,uRC*(.5+.9*texture2D(b,u).g)+x*.6,e*uRage*.62); x=mix(x,vec3(.75,.05,.2),e*uHurt*.75);
         x=max(x-.004,0.); x=aces(x*.92); float l=dot(x,vec3(.2126,.7152,.0722)); x=mix(vec3(l),x,uSat); x=x*uGain+uLift*(1.-l); x=mix(x,uFC,uFade);
-        x=mix(x*12.92,1.055*pow(max(x,0.),vec3(1./2.4))-.055,step(.0031308,x)); x+=(fract(sin(dot(v*917.+uT,vec2(12.9898,78.233)))*43758.5453)-.5)/200.; gl_FragColor=vec4(x,1.); }`, this.F);
-    this.t = 0; this.setQ(q);
+        x=mix(x*12.92,1.055*pow(max(x,0.),vec3(1./2.4))-.055,step(.0031308,x)); x+=(fract(sin(dot(v*917.+uT,vec2(12.9898,78.233)))*43758.5453)-.5)/200.; gl_FragColor=vec4(x,1.); if(uPb>0.){ vec4 k=texture2D(t,v); float n=max(k.r,max(k.g,k.b)); gl_FragColor=vec4(max(x.r,max(x.g,x.b)),sqrt(clamp(n,0.,1.)),k.a>.02?1.:0.,1.); } }`, this.F);
+    this.t = 0; this.safe = 0; this.setQ(q); this.guard = new Guard(this);
     canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.lost = true; }); canvas.addEventListener('webglcontextrestored', () => location.reload());
   }
   // q: 0 light, 1 middle, 2 full
-  setQ(q) { this.q = q; const s = [768, 1024, 2048][q]; this.sun.shadow.mapSize.set(s, s); if (this.sun.shadow.map) { this.sun.shadow.map.dispose(); this.sun.shadow.map = null; } this.maxPR = Math.min(window.devicePixelRatio || 1, [1, 1.6, 2][q]); this.samples = [0, 2, 4][q]; this.pace = new Pace(); [this.scale, this.ease] = GEARS[0]; this.r.shadowMap.autoUpdate = true; this.size(); }
+  setQ(q) { this.q = q; const s = [768, 1024, 2048][q]; this.sun.shadow.mapSize.set(s, s); if (this.sun.shadow.map) { this.sun.shadow.map.dispose(); this.sun.shadow.map = null; } this.maxPR = Math.min(window.devicePixelRatio || 1, [1, 1.6, 2][q]); this.samples = this.safe ? 0 : [0, 2, 4][q]; this.pace = new Pace(); [this.scale, this.ease] = GEARS[0]; this.r.shadowMap.autoUpdate = true; this.size(); }
   size() {
     const w = window.innerWidth, h = window.innerHeight; this.w = w; this.h = h; this.r.setPixelRatio(this.maxPR); this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.F.uAsp.value = w / h; this.targets();
   }
@@ -319,25 +320,28 @@ export class Gfx {
     if (this.rt) { this.rt.dispose(); this.dn.forEach(x => x.dispose()); this.up.forEach(x => x.dispose()); }
     this.rt = new T.WebGLRenderTarget(W, H, { ...o, samples: this.samples }); this.dn = []; this.up = []; if (this.ao) this.ao.forEach(x => x.dispose()); this.ao = [0, 1].map(() => new T.WebGLRenderTarget(Math.max(2, W >> 1), Math.max(2, H >> 1), { ...o, depthBuffer: false })); this.F.uPx.value.set(1 / W, 1 / H);
     if (this.fg) this.fg.forEach(x => x.dispose()); const fd = this.q > 1 ? 2 : 3; this.fg = [0, 1].map(() => new T.WebGLRenderTarget(Math.max(2, W / fd | 0), Math.max(2, H / fd | 0), { ...o, depthBuffer: false })); this.mirror.size(W * (this.q > 1 ? .5 : .4), H * (this.q > 1 ? .5 : .4));
-    let a = W >> 2, b = H >> 2; for (let i = 0; i < 5 && Math.min(a, b) > 3; i++) { this.dn.push(new T.WebGLRenderTarget(a, b, { ...o, depthBuffer: false })); if (i) this.up.push(new T.WebGLRenderTarget(this.dn[i - 1].width, this.dn[i - 1].height, { ...o, depthBuffer: false })); a >>= 1; b >>= 1; }
+    if (this.guard) this.guard.soon(); let a = W >> 2, b = H >> 2; for (let i = 0; i < 5 && Math.min(a, b) > 3; i++) { this.dn.push(new T.WebGLRenderTarget(a, b, { ...o, depthBuffer: false })); if (i) this.up.push(new T.WebGLRenderTarget(this.dn[i - 1].width, this.dn[i - 1].height, { ...o, depthBuffer: false })); a >>= 1; b >>= 1; }
   }
   // keep the frame rate: js/pace.js picks a gear, this makes the picture match it. True when it changed
   govern(dt) { if (!this.pace.tick(dt)) return false; this.gear(this.pace.gear); return true; }
-  gear(n) { this.pace.gear = n; [this.scale, this.ease] = GEARS[this.pace.gear]; this.samples = this.ease > 1 ? 0 : [0, 2, 4][this.q]; this.F.uShp.value = this.ease > 1 ? .5 : .35; this.r.shadowMap.autoUpdate = this.ease < 2; this.targets(); }
+  gear(n) { this.pace.gear = n; [this.scale, this.ease] = GEARS[this.pace.gear]; this.samples = this.ease > 1 || this.safe ? 0 : [0, 2, 4][this.q]; this.F.uShp.value = this.ease > 1 ? .5 : .35; this.r.shadowMap.autoUpdate = this.ease < 2; this.targets(); }
+  // a plainer way to draw, for a screen that loses the full one (js/guard.js decides)
+  safeTo(k) { this.safe = k; this.samples = 0; const r = this.r; r.toneMapping = k > 1 ? T.ACESFilmicToneMapping : T.NoToneMapping; this.targets(); if (k > 2) this.guard.paint(); }
+  skyMid() { return SKY.uMid.value; }
   // a burst of real light. The nearest or strongest one wins the lamp
-  pop(x, y, z, c, power, range, fall) { const f = this.flash, d = this.cam.position; const near = Math.hypot(x - d.x, z - d.z), k = power * Math.min(1, .25 + near * .1) / (1 + ((x - d.x) ** 2 + (z - d.z) ** 2) * .004); if (f.intensity > k * 1.2) return; f.position.set(x, y, z); f.color.set(c); f.intensity = k; f.distance = range; this.fall = fall; }
+  pop(x, y, z, c, power, range, fall) { const f = this.flash, d = this.cam.position; const near = Math.hypot(x - d.x, z - d.z), k = power * Math.min(1, .25 + near * .1) / (1 + ((x - d.x) ** 2 + (z - d.z) ** 2) * .004); if (!(k < 1e4) || f.intensity > k * 1.2) return; f.position.set(x, y, z); f.color.set(c); f.intensity = k; f.distance = range; this.fall = fall; }
   occlude() {
-    if (!this.q || this.ease >= 1) { this.F.ao.value = BLANK; return; } const t = Math.tan(this.cam.fov * Math.PI / 360), u = this.mAO.uniforms; u.t.value = this.rt.texture; u.px.value.set(1 / this.rt.width, 1 / this.rt.height); u.uTan.value.set(t * this.cam.aspect, t); this.draw(this.mAO, this.ao[0]);
+    if (!this.q || this.safe || this.ease >= 1) { this.F.ao.value = BLANK; return; } const t = Math.tan(this.cam.fov * Math.PI / 360), u = this.mAO.uniforms; u.t.value = this.rt.texture; u.px.value.set(1 / this.rt.width, 1 / this.rt.height); u.uTan.value.set(t * this.cam.aspect, t); this.draw(this.mAO, this.ao[0]);
     this.mAB.uniforms.t.value = this.ao[0].texture; this.mAB.uniforms.px.value.set(1 / this.ao[0].width, 1 / this.ao[0].height); this.draw(this.mAB, this.ao[1]); this.F.ao.value = this.ao[1].texture;
   }
   // light that hangs in the air
   mist() {
-    const M = this.M, on = this.q && this.ease < 2 && M.uMist.value.x > 0 && U.uShK.value; this.F.uFogOn.value = on ? 1 : 0; if (!on) { this.F.fog.value = BLANK; return; } const t = Math.tan(this.cam.fov * Math.PI / 360);
+    const M = this.M, on = this.q && !this.safe && this.ease < 2 && M.uMist.value.x > 0 && U.uShK.value; this.F.uFogOn.value = on ? 1 : 0; if (!on) { this.F.fog.value = BLANK; return; } const t = Math.tan(this.cam.fov * Math.PI / 360);
     M.t.value = this.rt.texture; M.uTan.value.set(t * this.cam.aspect, t); M.uCam.value = this.cam.matrixWorld; this.draw(this.mMist, this.fg[0]); const u = this.mSoft.uniforms; u.t.value = this.fg[0].texture; u.px.value.set(1 / this.fg[0].width, 1 / this.fg[0].height); this.draw(this.mSoft, this.fg[1]); this.F.fog.value = this.fg[1].texture;
   }
   // what still water shows. The water line is the lake, or the ground you stand on for puddles
   reflect(focus) {
-    if (!this.q || this.ease || !(U.uWet.value || this.waterY !== null)) { U.uMirK.value = 0; U.uMir.value = BLANK; return; }
+    if (!this.q || this.safe || this.ease || !(U.uWet.value || this.waterY !== null)) { U.uMirK.value = 0; U.uMir.value = BLANK; return; }
     const y = this.waterY !== null ? this.waterY : focus.y; U.uMirY.value = this.waterY !== null || Math.abs(y - U.uMirY.value) > 1.2 ? y : U.uMirY.value + (y - U.uMirY.value) * .08;
     const m = this.mirror; if (this.q > 1 || !(m.n++ % 2) || U.uMir.value === BLANK) m.draw(this.r, this.scene, this.cam, U.uMirY.value); else U.uMirK.value = 1;
   }
@@ -357,7 +361,7 @@ export class Gfx {
     const st = R * 2 / sh.mapSize.x * 4, fx = Math.round(focus.x / st) * st, fz = Math.round(focus.z / st) * st; s.target.position.set(fx, focus.y, fz); s.position.copy(U.uSun.value).multiplyScalar(90).add(s.target.position); s.target.updateMatrixWorld();
     const c = sh.camera; if (c.right !== R) { c.left = c.bottom = -R; c.right = c.top = R; c.near = 10; c.far = 190; c.updateProjectionMatrix(); sh.bias = -.0006; sh.normalBias = .05; sh.radius = 2.2; }
     U.uShM.value = sh.map && sh.map.depthTexture || null; U.uShK.value = U.uShM.value ? 1 : 0; U.uShT.value = sh.matrix;
-    this.cam.updateMatrixWorld(); this.reflect(focus); r.setRenderTarget(this.rt); r.clear(); r.render(this.scene, this.cam); this.occlude(); this.mist();
+    this.cam.updateMatrixWorld(); this.reflect(focus); r.setClearColor(0, 0); if (this.safe > 1) { r.setRenderTarget(null); r.clear(); r.render(this.scene, this.cam); return; } r.setRenderTarget(this.rt); r.clear(); r.render(this.scene, this.cam); this.occlude(); this.mist();
     this.mBright.uniforms.t.value = this.rt.texture; this.mBright.uniforms.px.value.set(1 / this.rt.width, 1 / this.rt.height); this.draw(this.mBright, this.dn[0]);
     for (let i = 1; i < this.dn.length; i++) { this.mDown.uniforms.t.value = this.dn[i - 1].texture; this.mDown.uniforms.px.value.set(1 / this.dn[i - 1].width, 1 / this.dn[i - 1].height); this.draw(this.mDown, this.dn[i]); }
     let last = this.dn[this.dn.length - 1]; for (let i = this.dn.length - 2; i >= 0; i--) { const u = this.mUp.uniforms; u.t.value = last.texture; u.b.value = this.dn[i].texture; u.px.value.set(1 / last.width, 1 / last.height); this.draw(this.mUp, this.up[i]); last = this.up[i]; }

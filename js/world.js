@@ -40,7 +40,7 @@ export class World {
     this.cap = { uZone: { value: L.points.map(p => new T.Vector4(p.x, p.z, p.zone, 0)) }, uCapC: { value: L.points.map(() => new T.Color('#b03cff')) } };
     const c = this.look.ground, m = this.keep(skin({ ground: 1, rough: .92, env: .6, uniforms: { ...this.cap, gL: { value: new T.Vector3(...this.look.made.map(k => MAT[k])) }, gA: { value: new T.Color(c[0]) }, gB: { value: new T.Color(c[1]) }, gC: { value: new T.Color(c[2]) }, gD: { value: new T.Color(c[3]) } } }));
     this.shade();
-    const mesh = new T.Mesh(g, m); mesh.receiveShadow = true; mesh.castShadow = false; mesh.frustumCulled = false; this.g.add(mesh);
+    const mesh = new T.Mesh(g, m); mesh.receiveShadow = true; mesh.castShadow = false; mesh.frustumCulled = false; mesh.userData.flat = c[0]; this.g.add(mesh);
     this.hTex = this.keep(new T.DataTexture(F, GW, GH, T.RGBAFormat, T.FloatType)); this.hTex.minFilter = this.hTex.magFilter = T.NearestFilter; this.hTex.needsUpdate = true;
   }
   // soft shade on the ground around everything solid, worked out once
