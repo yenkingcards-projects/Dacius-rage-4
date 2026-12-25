@@ -12,10 +12,13 @@ export const U = {
   uNoise: { value: null }, uRim: { value: new T.Color('#88aaff') }, uEcho: { value: new T.Color('#a03cff') }, uWind: { value: 1 },
   uMat: { value: null }, uAO: { value: null }, uAOr: { value: new T.Vector4(0, 0, 0, 0) }, // what things are made of (surface.js); shade that props throw on the ground (world.js)
   uCap: { value: new T.Vector4(1, 1, 1, 0) }, uRust: { value: 0 }, uCS: { value: 0 }, uWet: { value: 0 }, // what settles on top of things (colour, how much), rust, cloud shadows, puddles
+  uGP: { value: Array.from({ length: 6 }, () => new T.Vector4(0, -999, 0, 1)) }, uGC: { value: Array.from({ length: 6 }, () => new T.Color(0, 0, 0)) }, uGN: { value: 0 }, // light from lamps, fires and shots (glow.js): place and 1 / reach squared (below 0: the ground has it baked in), colour, how many
   uDA: { value: 1 }, uShM: { value: null }, uShT: { value: new T.Matrix4() }, uShK: { value: 0 }, // depth kept in alpha; the sun's shadow map, for the grass
 };
 // what is a cloud's width of shade doing at p
 export const CLOUDS = `uniform float uCS; float cloudy(vec3 p){ if(uCS<=0.) return 1.; vec2 q=p.xz-uSun.xz/max(.2,uSun.y)*p.y; float a=texture2D(uNoise,q*.0052+uTime*.0032).r*.7+texture2D(uNoise,q*.017-uTime*.002).g*.3; return 1.-uCS*smoothstep(.46,.6,a); }`;
+// the light of nearby lamps, fires and shots on a spot p facing n, seen along r (the mirror way); sp gets the glint
+export const GLOWS = `uniform vec4 uGP[6]; uniform vec3 uGC[6]; uniform int uGN; vec3 glows(vec3 p,vec3 n,vec3 r,float ro,float gr,out vec3 sp){ vec3 c=vec3(0.); sp=vec3(0.); float e=mix(160.,5.,ro),se=(1.-ro)*(1.-ro)*2.4; for(int i=0;i<6;i++){ if(i>=uGN) break; vec3 d=uGP[i].xyz-p; float D=dot(d,d),q=D*abs(uGP[i].w); if(q>=1.) continue; d/=sqrt(D+1e-4); float a=(1.-q)*(1.-q); float k=a/(1.+q*12.); if(gr<.5||uGP[i].w>0.) c+=uGC[i]*k*(max(0.,dot(n,d))*.85+.15); sp+=uGC[i]*a*pow(max(0.,dot(r,d)),e)*se; } return c; }`;
 // bumps, wear and shine from the stack of textures, laid on from the three sides
 const SURF = `uniform highp sampler2DArray uMat; uniform sampler2D uAO; uniform vec4 uAOr,uCap; uniform float uRust,uWet,uDA; varying float vMt; varying float vAx;
   const float SC[12]=float[12](.8,.62,.45,.8,2.6,1.5,.7,.8,.5,.36,.17,.22); const float BM[12]=float[12](.5,1.,1.1,.6,.5,.9,1.4,1.2,1.,1.2,1.5,.8);
@@ -94,7 +97,7 @@ export function skin(o = {}) {
         gl_Position.z=-gl_Position.w+(gl_Position.z+gl_Position.w)*.06; // drawn close, so it never pokes into a wall
       #endif`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      uniform sampler2D uNoise; uniform float uTime; uniform vec3 uSun,uSunCol,uFog,uFogSun,uFogK,uRim,uEcho; ${CLOUDS} ${SURF} varying vec3 vTn; varying float vEm; varying vec3 vW; varying vec3 vL; varying vec3 vLN; varying vec4 vFx; float gN;
+      uniform sampler2D uNoise; uniform float uTime; uniform vec3 uSun,uSunCol,uFog,uFogSun,uFogK,uRim,uEcho; ${CLOUDS} ${GLOWS} ${SURF} varying vec3 vTn; varying float vEm; varying vec3 vW; varying vec3 vL; varying vec3 vLN; varying vec4 vFx; float gN;
       vec3 haze(vec3 c){ vec3 d=vW-cameraPosition; float l=length(d); vec3 v=d/l; float h=exp(-max(0.,(vW.y+cameraPosition.y)*.5-uFogK.z)*uFogK.y); float f=1.-exp(-max(0.,l-9.)*uFogK.x*(.3+h)); float s=pow(max(0.,dot(v,uSun)),9.)*.85; return mix(c,mix(uFog,uFogSun,s),clamp(f,0.,1.)); }
       #ifdef WIND
       varying vec3 vCard;
@@ -157,7 +160,14 @@ export function skin(o = {}) {
         #if RIG==1
           reflectedLight.directDiffuse+=diffuseColor.rgb*uSunCol*bk*.25*cl;
         #endif
-        }`)
+        }
+        { vec3 gn=inverseTransformDirection(normal,viewMatrix),gs,gv=normalize(vW-cameraPosition);
+        #ifdef GROUND
+          vec3 gl=glows(vW,gn,reflect(gv,gn),sRgh,1.,gs); vec3 bk0=texture2D(uAO,(vW.xz-uAOr.xy)*uAOr.zw).gba; gl+=bk0*bk0*4.*(.45+.55*clamp(gn.y*1.6-.6,0.,1.));
+        #else
+          vec3 gl=glows(vW,gn,reflect(gv,gn),sRgh,0.,gs);
+        #endif
+        reflectedLight.directDiffuse+=diffuseColor.rgb*gl*(1.-sMet*.6); reflectedLight.directSpecular+=gs*mix(vec3(1.),diffuseColor.rgb*2.,sMet); }`)
       .replace('#include <dithering_fragment>', `gl_FragColor.a=mix(gl_FragColor.a,vViewPosition.z,uDA);`)
       .replace('#include <emissivemap_fragment>', `vec3 V0=normalize(cameraPosition-vW); float fr=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),3.);
         totalEmissiveRadiance+=diffuseColor.rgb*vEm*2.2; totalEmissiveRadiance+=uRim*fr*.07;
@@ -216,7 +226,7 @@ const skyMat = () => new T.ShaderMaterial({ side: T.BackSide, depthWrite: false,
 const FS = `varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }`;
 const pass = (f, u) => new T.ShaderMaterial({ vertexShader: FS, fragmentShader: `varying vec2 v; ${f}`, uniforms: u, depthTest: false, depthWrite: false });
 
-const BLANK = new T.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); BLANK.needsUpdate = true;
+const BLANK = new T.DataTexture(new Uint8Array([255, 0, 0, 0]), 1, 1); BLANK.needsUpdate = true;
 export class Gfx {
   constructor(canvas, q = 2) {
     this.fall = 26; this.q = q;

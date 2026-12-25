@@ -36,6 +36,7 @@ export class Fx {
     this.many(Math.round(18 * m), x, y, z, r * 4.6, { k: 2, c, s: .13, st: 4, g: -9, life: .7, hot: 3.4, drag: 1, up: 2 });
     this.many(Math.round(9 * m), x, y, z, r * 2.4, { k: 5, c: warm ? '#4a3a30' : '#4a3a6a', s: .13, g: -14, life: 1.1, up: 4, spin: 9 });
     this.many(Math.round(10 * m), x, y, z, r * 1.6, { k: 0, c, s: .1, s1: .02, g: 1.2, life: 1.9, hot: 4, drag: 1.4, up: 1.6, flo: 1 });
+    if (this.glow) this.glow.flash(x, y + r * .3, z, 6 + r * 2.6, c, 4.2 * q, .5);
     this.mark(x, y - .1, z, r * 1.25, c, .34); if (warm && r > 3 && q >= 1) this.burn(x, y - .2, z, 1.1, 5);
   }
   // a shot meets something solid. kind: what it is made of
