@@ -104,7 +104,7 @@ export function skin(o = {}) {
         vec2 b1=(t1.ba-.5)*1.5+(t1b.ba-.5)*.9,b2=(t2.ba-.5)*1.9; vec2 bf=mix(b1,b2,kP)*(1.-kC); vec2 b3=(t3.ba-.5)*3.4+(t4.ba-.5)*1.; vec3 bump=vec3(bf.x,0.,bf.y)+mix(vec3(b3.x,b3.y,0.),vec3(0.,b3.y,b3.x),sideK)*kC;
         gTop=(1.-kP)*(1.-kC); float hgt=mix(mix(t1.g,t2.g,kP),t3.g,kC); gCav=mix(.45,1.,smoothstep(.05,.5,hgt)); gR=mix(mix(FEEL[int(gLay.x)].y,.93,kP),.84,kC);
         gPud=gWet>0.?gWet*smoothstep(.62,.7,texture2D(uNoise,gu*.047+.31).r*.8+texture2D(uNoise,gu*.19).g*.2-hgt*.07+pth*.06)*smoothstep(.05,.01,slope):0.;
-        diffuseColor.rgb*=mix(1.,.45,smoothstep(0.,.4,gPud)); gR=mix(gR,.05,smoothstep(.3,.9,gPud)); bump*=1.-.96*smoothstep(.3,.8,gPud); if(gPud>.3){ vec2 rp=vec2(texture2D(uNoise,gu*.35+uTime*.03).r,texture2D(uNoise,gu.yx*.35-uTime*.027).r)-.5; bump.xz+=rp*.06; gCav=1.; }
+        diffuseColor.rgb*=mix(1.,.45,smoothstep(0.,.4,gPud)); gR=mix(gR,.09,smoothstep(.3,.9,gPud)); bump*=1.-.96*smoothstep(.3,.8,gPud); if(gPud>.3){ vec2 rp=vec2(texture2D(uNoise,gu*.35+uTime*.03).r,texture2D(uNoise,gu.yx*.35-uTime*.027).r)-.5; bump.xz+=rp*.06; gCav=1.; }
         gM=0.; gNw=normalize(gn+bump);
         vec4 hx=hexc(vW.xz/11.); float crease=smoothstep(.022,.0,hx.z); diffuseColor.rgb*=1.-.3*crease*(1.-smoothstep(4.,16.,vGr.x));
       #else
@@ -148,7 +148,7 @@ export function skin(o = {}) {
       #elif RIG==3
         vec3 sc=vFx.w>.5?vec3(.25,1.,.55):vec3(1.,.12,.3); totalEmissiveRadiance+=vec3(1.)*max(0.,vFx.x)*.8+sc*vEm*(vFx.y<.5?.7+vFx.z*5.:0.)+(vFx.w>.5?vec3(.1,.5,.3):uEcho)*fr*.4; if(vFx.y>.5) diffuseColor.rgb*=.22;
       #endif`)
-      .replace('#include <aomap_fragment>', `{ float sh=shade(vW); reflectedLight.directDiffuse*=sh*mix(1.,gCav,.35); reflectedLight.directSpecular*=sh*gCav; reflectedLight.indirectDiffuse*=gCav; reflectedLight.indirectSpecular*=gCav*mix(.55,1.,clamp(vLN.y*.5+.5,0.,1.)); }`)
+      .replace('#include <aomap_fragment>', `{ float sh=shade(vW); reflectedLight.directDiffuse*=sh*mix(1.,gCav,.35); reflectedLight.directSpecular=min(reflectedLight.directSpecular*sh*gCav,vec3(6.)); reflectedLight.indirectDiffuse*=gCav; reflectedLight.indirectSpecular*=gCav*mix(.55,1.,clamp(vLN.y*.5+.5,0.,1.)); }`)
       .replace('#include <opaque_fragment>', `${o.gun ? '' : 'outgoingLight=haze(outgoingLight);'}\n#include <opaque_fragment>`);
   };
   return m;
@@ -215,7 +215,7 @@ export class Gfx {
     this.scene = new T.Scene(); this.cam = new T.PerspectiveCamera(72, 1, .05, 420); this.cam.rotation.order = 'YXZ'; this.scene.add(this.cam);
     this.sun = new T.DirectionalLight('#fff', 3); this.sun.castShadow = true; this.scene.add(this.sun, this.sun.target);
     this.hemi = new T.HemisphereLight('#bcd4ff', '#6a5a40', .5); this.scene.add(this.hemi);
-    this.flash = new T.PointLight('#ffb060', 0, 16, 1.8); this.scene.add(this.flash);
+    this.flash = new T.PointLight('#ffb060', 0, 16, 1.8); this.scene.add(this.flash); this.blast = new T.PointLight('#ff9a3a', 0, 26, 1.5); this.scene.add(this.blast);
     U.uNoise.value = noiseTex(r); U.uTex.value = bakeTex(r); U.uShX.value = this.sun.shadow.matrix; this.skyScene = new T.Scene(); this.sky = new T.Mesh(new T.SphereGeometry(10, 32, 20), skyMat(q)); this.sky.frustumCulled = false; this.sky.renderOrder = -10; this.scene.add(this.sky);
     this.pm = new T.PMREMGenerator(r);
     this.quad = new T.Mesh(new T.PlaneGeometry(2, 2)); this.quad.frustumCulled = false; this.qs = new T.Scene(); this.qs.add(this.quad); this.qc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);

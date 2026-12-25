@@ -23,7 +23,7 @@ export class Game {
   // o: { n, L, world, look, kit, champ, level, hud, onWin, onLose, onPause, fx }
   constructor(gfx, o) {
     Object.assign(this, { gfx, L: o.L, world: o.world, look: o.look, hud: o.hud, n: o.n, o, t: 0, lvl: LEVELS[o.level || 'mid'], hard: o.level === 'hard' ? 1 : 0, champId: o.champ, champ: null, dmgUp: 1, grav: 1, lift: 0, slow: 0, rage: 0, bolts: 0, point: 0, marks: [], lure: null, over: false, calm: false, count: { ducks: 0, turrets: 0, down: 0, best: 0 }, reveal: 0, cues: {}, q: [], tries: {}, cap: 0, waves: 0, wT: 0, st: 'push', hole: 0, holePos: new T.Vector3(0, 80, 0), pages: [], quiet: 0, combo: 0, comboT: 0, heat: 0, allin: 0, progT: 0, near: 1e9, guide: false });
-    this.fx = new Fx(gfx); this.foes = new Foes(this); this.turrets = new Turrets(this); this.crew = new Crew(this); this.champs2 = new Champs(this); this.loot = new Loot(this); this.shots = { l: [] }; this.guns = new Guns(this); this.p = new Player(this, o.kit); this.save();
+    this.fx = new Fx(gfx); this.fx.floor = (x, z, y) => this.L.floor(x, z, y); this.foes = new Foes(this); this.turrets = new Turrets(this); this.crew = new Crew(this); this.champs2 = new Champs(this); this.loot = new Loot(this); this.shots = { l: [] }; this.guns = new Guns(this); this.p = new Player(this, o.kit); this.save();
     U.uHole.value.set(0, 80, 0, 0); SKY.uHs.value = SKY.uCrack.value = 0; const F = gfx.F; F.uRage.value = F.uHurt.value = F.uCA.value = F.uFade.value = 0; F.uLens.value.w = 0; F.uFC.value.copy(BLACK);
     if (o.at) this.skip(o.at); music(1, this.n); this.later(1.6, () => this.cue('start')); if (!o.at) this.crew.all('start', 1.3, 1); this.obj();
   }
