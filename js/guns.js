@@ -7,13 +7,18 @@ import { S } from './save.js';
 import { clamp } from './math.js';
 const rnd = (a, b) => a + (b - a) * Math.random(), PAINTS = ['#3ae0c0', '#ff5ab0', '#ffd04a', '#6a8aff'];
 let geo = null;
+// 0 stone and the rest, 1 wood, 2 metal, 3 bare ground
+const madeOf = b => !b ? 3 : /crate|logs|planks|fence|tower|shed|mill|tree|pine|table|stump|post|sign/.test(b.k) ? 1 : /car|sedan|container|pipe|drum|barrel|gear|lamp|smoker|crane/.test(b.k) ? 2 : 0;
 
 export class Guns {
   constructor(G) { this.G = G; this.b = []; geo = geo || { ball: SHOT_GEO.ball(), loaf: SHOT_GEO.loaf(), rocket: SHOT_GEO.rocket() }; const m = skin({ rough: .6 }); this.mat = m; this.m = {}; for (const k in geo) { this.m[k] = instanced(geo[k], m, 24); G.gfx.scene.add(this.m[k]); } this.o = new T.Object3D(); this.d = new T.Vector3(); this.r = new T.Vector3(); this.u = new T.Vector3(); }
   aim(p, spread) { const d = this.d.copy(p.fwd); if (spread > 0) { const a = rnd(0, 7), r = Math.sqrt(Math.random()) * spread; this.r.set(Math.cos(p.yaw), 0, -Math.sin(p.yaw)); this.u.crossVectors(this.r, d); d.addScaledVector(this.r, Math.cos(a) * r).addScaledVector(this.u, Math.sin(a) * r).normalize(); } return d; }
   fire(p, g) {
     const G = this.G, d = g.d, ex = p.x, ey = p.y + p.eyeY, ez = p.z, up = G.dmgUp * (1 + p.up.dmg), t = p.tip; p.kickV += d.kick * 26 * (p.scope > .5 ? .7 : 1); p.slide = p.q.slide || 0; G.noise(p.x, p.z);
-    sfx(g.k === 'gerald' ? 'gerald' : g.k === 'dunker' ? 'dunker' : g.k); if (g.k !== 'mixer') { G.gfx.flash.position.copy(t); G.gfx.flash.intensity = 26; G.gfx.flash.color.set(G.dmgUp > 1 ? '#ff6a2a' : '#ffb060'); G.fx.put(t.x, t.y, t.z, { c: '#ffb050', s: g.k === 'clapper' ? .7 : .34, s1: .1, life: .05, hot: 3 }); } p.shake = Math.min(1, p.shake + d.kick * 3.4); if (d.kick > .02) buzz(12);
+    sfx(g.k === 'gerald' ? 'gerald' : g.k === 'dunker' ? 'dunker' : g.k); if (g.k !== 'mixer') { const big = g.k === 'clapper' || g.k === 'catseye' ? 1.7 : 1, hot = G.dmgUp > 1 ? '#ff6a2a' : '#ffa850', f = p.fwd, rx = Math.cos(p.yaw), rz = -Math.sin(p.yaw);
+      G.gfx.pop(t.x + f.x * 1.1, t.y + f.y * 1.1 + .15, t.z + f.z * 1.1, hot, 5.5 * big, 13, 24); G.fx.put(t.x + f.x * .05, t.y + f.y * .05, t.z + f.z * .05, { k: 8, c: hot, s: rnd(.3, .42) * big, s1: .2 * big, life: .045, hot: 1.7 }); G.fx.put(t.x, t.y, t.z, { c: hot, s: .6 * big, s1: .3, life: .05, hot: .5 });
+      this.puff = (this.puff || 0) + 1; if (big > 1 || this.puff % 3 === 0) G.fx.put(t.x + f.x * .1, t.y, t.z + f.z * .1, { k: 3, c: '#d8d4d0', s: .07 * big, s1: .5 * big, life: .55 * big, a: .2 * big, v: [f.x * 1.6 + p.vx * .6, .5, f.z * 1.6 + p.vz * .6], drag: 2.5 });
+      if (d.kind === 'ray') G.fx.put(t.x - f.x * .42 + rx * .05, t.y + .03, t.z - f.z * .42 + rz * .05, { k: 5, c: '#ffc860', s: big > 1 ? .034 : .018, st: 2, life: .7, g: -11, spin: 14, hot: 1.3, v: [rx * rnd(1.2, 2.2) + p.vx, rnd(1.4, 2.4), rz * rnd(1.2, 2.2) + p.vz] }); } p.shake = Math.min(1, p.shake + d.kick * 3.4); if (d.kick > .02) buzz(12);
     if (d.kind === 'ray') {
       const n = d.pellets || 1, sp = d.spreadMax ? d.spread + (d.spreadMax - d.spread) * g.spin : d.scope ? d.spread * (1 - p.scope) : d.spread, steady = 1 - p.cr * .4;
       for (let i = 0; i < n; i++) { const v = this.aim(p, sp * steady * (d.scope ? 1 : 1 - p.scope * .4)); this.ray(ex, ey, ez, v, g, g.dmg * up, i, t); }
@@ -29,7 +34,7 @@ export class Guns {
   ray(ox, oy, oz, v, g, dmg, i, tip) {
     const G = this.G, d = g.d, w = G.L.ray(ox, oy, oz, v.x, v.y, v.z, d.range), wall = w ? { t: w.t, nx: w.nx, ny: w.ny, nz: w.nz, b: w.b } : null, end = wall ? wall.t : d.range; let left = d.pierce && g.lv > 2 ? 5 : 1, last = end;
     const hits = G.touch(ox, oy, oz, v.x, v.y, v.z, end); for (const h of hits) { if (!left) break; const far = d.pellets ? clamp(1.25 - h.t / d.range) : 1; const r = this.land(h, dmg * far, v, g); last = h.t; if (r !== 'air') left--; }
-    if (left && wall) { last = wall.t; const x = ox + v.x * last, y = oy + v.y * last, z = oz + v.z * last; if (wall.b && wall.b.amp !== undefined) G.turrets.hitAmp(wall.b.amp, dmg, x, y, z); else if (wall.b && wall.b.k === 'gate') G.fx.put(x, y, z, { c: '#a03cff', s: .8, s1: 1.6, life: .3, hot: 2 }); else if (!d.pellets || i % 2 === 0) G.fx.hit(x, y, z, wall.nx, wall.ny, wall.nz); if (wall.b && wall.b.k === 'barrel') G.barrel(wall.b); }
+    if (left && wall) { last = wall.t; const x = ox + v.x * last, y = oy + v.y * last, z = oz + v.z * last; if (wall.b && wall.b.amp !== undefined) G.turrets.hitAmp(wall.b.amp, dmg, x, y, z); else if (wall.b && wall.b.k === 'gate') G.fx.put(x, y, z, { c: '#a03cff', s: .8, s1: 1.6, life: .3, hot: 2 }); else if (!d.pellets || i % 2 === 0) { const m = madeOf(wall.b); G.fx.hit(x, y, z, wall.nx, wall.ny, wall.nz, '#ffd9a0', m); if (!wall.b || !wall.b.off) G.fx.hole(x, y, z, wall.nx, wall.ny, wall.nz, m === 2 ? .07 : m === 3 ? .16 : .11); } if (wall.b && wall.b.k === 'barrel') G.barrel(wall.b); }
     if (!d.pellets || i % 2) G.fx.streak(tip.x, tip.y, tip.z, ox + v.x * last, oy + v.y * last, oz + v.z * last, g.k === 'catseye' ? '#ff5a6a' : G.dmgUp > 1 ? '#ff5a1a' : '#ffc070', g.k === 'catseye' ? .035 : .014, g.k === 'catseye' ? .2 : .05);
   }
   land(h, dmg, v, g, o = {}) {

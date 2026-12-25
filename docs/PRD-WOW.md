@@ -1,0 +1,34 @@
+# PRD: the wow pass
+
+Goal: someone who picks up the phone on Christmas Day says "wait, this runs in a browser?" in the first ten seconds, and keeps finding things to point at.
+Dacius Rage 4 first and deepest. 1, 2 and 3 follow with their own smaller passes in their own repos.
+
+## Must hold
+- Smooth on a real iPhone beats any single effect. Every effect has a quality step, and the governor may switch it off.
+- No downloads added: every texture is drawn by the game itself at start. No new libraries.
+- Rules in CLAUDE.md stay true (telegraphs readable, steady view respected, family friendly, own art only).
+- The game is playable after every commit. `bash test/all.sh` and `node test/offline.mjs` pass before anything goes live.
+
+## Who sees what first
+1. Title and menu: orbiting view of an outpost. Needs light, sky and depth.
+2. The first gunshot: muzzle flash, smoke, shell, impact, decal, sound.
+3. The first duck pop, the first turret blowing up, the sky tearing open.
+
+## The work, most visible first
+| # | Item | Done when |
+|---|---|---|
+| 1 | Real materials: wood, stone, metal, cloth, feathers, bark, leaves, rock, grass, dirt, snow. Bumps, wear and shine, not flat plastic | crates read as wood and guns as metal at phone size |
+| 2 | Gun fire that looks good: shaped flash, no white blowout, smoke, shells | the crate beside you keeps its colour when you fire |
+| 3 | Depth: contact shade, ambient occlusion, shade under props, shadowed grass | nothing floats |
+| 4 | Air: floating pollen, dust, snow, fireflies, ash, void sparks for each place. Cloud shadows moving over the land | a still view is never still |
+| 5 | Impacts: bullet marks, chips that match the material, dust, lit explosions with fire, smoke and embers | blowing up a turret is the best moment on the screen |
+| 6 | Sky: deeper clouds, northern lights on the snow level, nebula in the void, lens flare | the sky is worth looking up at |
+| 7 | Water, flowers, pebbles, puddles | ground is worth looking down at |
+| 8 | Finish: sharper picture, richer colour per level | side by side the old one looks foggy |
+
+## The loop
+Pick the most visible weak spot, change it, render all six outposts at phone size, look, fix what looks wrong, measure, test, commit. Repeat.
+
+## Progress
+(newest last)
+- Loop 1: real materials on everything (12 drawn at start: wood, stone, metal, cloth, feather, bark, leaf, turf, dirt, rock, snow, paint), soft shade in corners and under props, cloud shadows, settled snow and moss, leafy trees and pines, thicker grass that takes shadows, flowers, floating pollen, snow, embers and fireflies, northern lights, a nebula, deeper clouds, sun flare, star shaped gun flash, brass casings, bullet marks, dust and splinters, fire that rolls and smokes, six guns built again with real parts. All six outposts still winnable by the bot.
