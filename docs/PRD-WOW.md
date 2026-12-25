@@ -37,3 +37,10 @@ Pick the most visible weak spot, change it, render all six outposts at phone siz
 - Loop 3: things that glow light up what is round them (`js/glow.js`): lamps, windows, crystals, smokers, burning drums and wrecks, tents, shots, gems, blasts, and turrets go red as they wind up. Light from what never moves is worked out once into the ground's shade map, with shadows, so it costs nothing per frame; the strongest six (three on a slow phone) reach ducks, crew, props and grass, and shine back off puddles. It replaced two full point lights. Soft haze round lamps and crystals. The junkyard got a cool sky so its shade reads blue, the fifth outpost got a real sunset, the void got wet mirror ground. Working it out takes under 50 ms at load. All six outposts won by the bot.
 - Loop 4: wild ducks cross the sky in a V, shooting stars on the starry outposts, warmer sun and clearer air on the first and fourth outposts, and a blast right beside you no longer whites out the screen. All six outposts won by the bot.
 - Loop 5: shock waves along the ground have ragged, dusty edges instead of flat pink bands, and soften when they are right at your feet. All six outposts won by the bot. Northern lights are smooth curtains now, with no stripes.
+
+## Loop: yellow objectives (Dec 25)
+
+- Bug: the goal pointers jumped and slid along the screen edge when you turned (70 to 89 jumps in two minutes on the later outposts). Cause: one pointer element was reused for different targets, and an off-screen pointer was placed by a point behind the camera.
+- Now every target keeps its own pointer, it sits on its target exactly, and it parks at the side to turn to. 0 to 3 jumps in two minutes.
+- Pointers are ready-made pictures with no filters or clip paths: phones can leave a smear behind moving elements that use those. Smearing not reproduced here (no iPhone).
+- Shooting stars and the guide's yellow trail no longer share a timer (outposts 3 and 6). The trail is calmer and does not spin.
