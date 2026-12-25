@@ -1,7 +1,7 @@
 # Dacius Rage 4: A Brand New Day to Rage
 
 First-person outpost shooter. Phone first (sideways), also mouse and keyboard. A saved web app that works offline.
-Spoilers below. Read the canon in `dacius-game-2026/docs/LORE.md` and `Dacius-rage-2/docs/LORE.md` first.
+Spoilers below. Read the canon in `dacius-game-2026/docs/LORE.md`, `Dacius-rage-2/docs/LORE.md`, and the shared four-game [story bible](SAGA.md) first.
 
 ## The idea in one line
 It has been Tuesday for a very long time. You are the new hire at the Yard, and you are the only new thing on the Sprawl.
@@ -9,16 +9,16 @@ It has been Tuesday for a very long time. You are the new hire at the Yard, and 
 ## Where it sits in the canon
 Game 2 ends at supper: the Echo asks its first question, "What is so funny?", and runs off.
 
-- **It did not run far.** That supper was the best thing it ever heard. It wants to hear it again, so it is doing the one thing it knows: repeating the day.
-- **Tuesday is nailed down.** Six outposts, six nails. Every turret on them is a copy of Gerald, and each holds the day in place. Take the outposts and the day comes loose.
+- **It did not run far.** The supper was the best thing it ever heard. Long ago eighteen gardens kept a traveling feast ledger of recipes, mistakes and tiny firsts. Queen L had written Keep this day, meaning remember it; the Echo mistook it for a command. It tries to hold this supper by repeating the day, not realizing that it keeps other people from choosing their own futures. Each freed anchor reveals a consequence: a plank cannot finish, rust cannot grow, a note has no rest, a light never goes out, food never comes off the fire, and the day never turns.
+- **Tuesday is nailed down.** Six anchors, one Cuckoo. Every copied Gerald anticipates the champions. Take the outposts, then stop the Cuckoo, and let time continue.
 - **Why you.** The Echo has heard every champion fight. Its turrets turn to where a champion *will* be. It has never heard you. You walked in this morning and nobody had written you down.
 - **Why champions come late.** You make noise it has never heard; that is the Rage meter. When it is full, the turrets are listening to you, and a champion can come through the gap.
 - **When you go down** it is Tuesday morning again. That is all. ("TUESDAY, AGAIN.")
-- **The Sprawl** is 60 hexes. The champions took 54. Six are left, and then all of it is ours. The opening film says this and says that every day is Tuesday.
+- **The old charter chart** groups the Sprawl into sixty great districts (hexes on this campaign's chart, not the hundreds of individual tiles in Game 2). Fifty-four are secure. Six anchors remain, five on the surface and the Cuckoo below. The six anchors are not the Yard's thirteenth cart nail.
 - **You are a troop**, like the troops of game 2: Skate Kid, Hooper, Cat Sniper, Snack Medic, Bruiser or Balloon Lobber. The others are your squad.
 - **Pim** is the duck scout from `m_home` who thinks he is about to have a favourite colour. He has seen every colour but one: the sun never sets on a Tuesday. He joins you. At the black hole the Echo calls its copies home, and he goes.
 - **The Cuckoo** is the clock in the Void that starts the day over. It is the biggest thing the Echo has built, and it built it out of love, which is the sad part.
-- **The end:** the clock stops, and it is Wednesday. The Echo asks its second question: "What happens next?" Nobody knows. That is what new means. For the first time the sun goes all the way down. Pim's colour is the orange of a sunset. The Echo picks the name Echo and joins the squad.
+- **The end:** the clock stops, and it is Wednesday. The Echo asks its second question: "What happens next?" Nobody knows. It chooses not to restart the day. Pim refuses his copied orders and chooses the orange of a sunset. The Echo picks its own name and joins the squad. The last line of the old ledger stays empty for each unwritten day; paper is not magical. The seventh plate, the First Champion's name and kinship, the other purple crayon and the author of the hiring letter remain unresolved.
 
 Left open on purpose: who mows the grass, whose plate it is, who hired you (your letter is in purple crayon).
 
@@ -28,7 +28,7 @@ Left open on purpose: who mows the grass, whose plate it is, who hired you (your
 3. **Flip:** take a point and its turrets are yours and shoot ducks.
 4. **Champion:** the Rage meter fills, you call them, the fight turns over for ten seconds.
 5. **Black hole:** touch the flag and the sky opens over the outpost. Ducks fall out, gravity goes light. Hold the flag until it closes and takes them with it.
-6. **Home:** story, pages, a new gun, the next hex.
+6. **Home:** story, pages, a new gun, the next hex. The Grimoire's Story so far view replays earned scenes independently of the save, so previously finished campaigns can read the revised story without starting over.
 
 ## Outposts
 | # | Place | Look | Turrets | Champion | Twist | New gun |

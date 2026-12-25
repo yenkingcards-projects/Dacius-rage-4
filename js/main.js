@@ -40,13 +40,13 @@ function drop() { mode(false); if (G) { G.dispose(); G = null; } g.cam.fov = 60;
 function win(R) {
   const n = R.n, t = TALES[n], first = !S.done[n], gun = first && GUN_ORDER[n + 1], clean = R.count.down === 0, all = [0, 1, 2].every(i => S.pages[n * 3 + i]), stars = [['Taken', 1], ['Never once Tuesday', clean], ['Every page', all]]; const bolts = R.bolts + (first ? 60 : 20); mode(false);
   S.done[n]++; S.best[n] = Math.max(S.best[n], stars.filter(s => s[1]).length); S.bolts += bolts; S.stats.ducks += R.count.ducks; S.stats.turrets += R.count.turrets; if (n === 5) S.seen.friend = 1; if (gun && !S.guns[gun]) { S.guns[gun] = 1; S.kit = [S.kit[0], gun]; } persist();
-  const home = () => { drop(); sel = openTo(); if (n === 5 && first) ui.day(ENDING.day, 'The entire Sprawl is ours', () => { S.seen.orange = 1; persist(); ui.story(ENDING.lines, () => ui.credits(yard)); }, 1); else yard(); }, after = () => ui.results({ place: t.place, stars, gun, bolts }, home);
+  const home = () => { drop(); sel = openTo(); if (n === 5 && first) ui.day(ENDING.day, 'All six nails are free', () => { S.seen.orange = 1; persist(); ui.story(ENDING.lines, () => ui.credits(yard), { echoNamed: true, orange: true }); }, 1); else yard(); }, after = () => ui.results({ place: t.place, stars, gun, bolts }, home);
   music(0, n === 5 ? 6 : n); if (first) ui.story(t.outro, after); else after();
 }
 function frame(now) {
   requestAnimationFrame(frame); let dt = (now - last) / 1000; if (dt <= 0) return; if (!G || paused) { menuT += dt; if (dt < .03) return; } last = now; if (document.hidden) return; const real = dt; dt = Math.min(dt, .1);
   if (G && took('pause')) pause();
-  if (G && !paused) { if (!(DEBUG && __.stop)) G.update(dt); if (G) g.render(G.p); if (I.on && g.govern(real)) { S.gear = g.pace.gear; persist(); } } else if (W && !busy) {
+  if (G && !paused) { if (!G.over && !(DEBUG && __.stop)) G.update(dt); if (G) g.render(G.p); if (I.on && g.govern(real)) { S.gear = g.pace.gear; persist(); } } else if (W && !busy) {
     if (G) { g.render(G.p); return; } // paused: hold the picture
     cam += dt * .05; const c = W.L.points[W.n === 5 ? 2 : 0], a = Math.sin(cam) * .7 + .5, R = 25; g.cam.position.set(c.x + Math.sin(a) * R, c.y + 6.5, c.z + Math.cos(a) * R); g.cam.position.y = Math.max(g.cam.position.y, W.L.height(g.cam.position.x, g.cam.position.z) + 3.4); g.cam.rotation.set(-.12, a + .34, 0); g.cam.updateMatrixWorld(); U.uTime.value += dt; W.w.update(dt, g.cam.position); g.render(g.cam.position);
   }

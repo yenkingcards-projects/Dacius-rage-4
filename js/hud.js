@@ -47,6 +47,8 @@ export class Hud {
     const W = innerWidth, H = innerHeight; sty(d, 'transform', `translate3d(${((d.X * .5 + .5) * W).toFixed(1)}px,${((-d.Y * .5 + .5) * H).toFixed(1)}px,0)`); sty(d, 'opacity', d.f.toFixed(2)); const c = 'mk ' + k + (on ? '' : ' off'); if (d._c !== c) { d._c = c; d.className = c; } sty(d.i, 'transform', on ? 'none' : `rotate(${(Math.atan2(d.X * W, d.Y * H)).toFixed(2)}rad)`); txt(d.b, t || '');
   }
   update(G, dt) {
+    // A win can stop the HUD before the same game frame finishes. Do not animate a detached HUD.
+    if (this.G !== G) return;
     const e = this.e, p = G.p, g = p.g, d = g.d; this.dt = dt; for (const m of this.m) m.use = 0;
     // radio
     this.rT -= dt; if (this.rT <= 0) { if (this.q.length) { const [w, t] = this.q.shift(); e.rface.src = FACE[w] || FACE.crew; txt(e.rwho, WHO[w]); this.full_ = t; this.tn = 0; this.rT = 1.6 + t.length * .052; cls(e.radio, 'echo', w === 'echo'); cls(e.radio, 'on', 1); sfx('type'); this.w = w; } else cls(e.radio, 'on', 0); } if (this.full_ && this.tn < this.full_.length) { const was = this.tn | 0; this.tn += dt * 46; txt(e.rtext, this.full_.slice(0, this.tn | 0)); if ((was / 4 | 0) !== (this.tn / 4 | 0)) sfx(this.w === 'echo' ? 'etype' : 'type'); }

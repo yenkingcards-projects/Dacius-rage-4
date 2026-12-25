@@ -45,7 +45,7 @@ Runs every check side by side: map shapes, models, and a bot that plays all six 
 
 ## Rules
 
-- Canon: the Sprawl is 60 hexes, six are left. Every day is Tuesday, so the sun never sets. Pim wants to find a favourite colour: it is the orange of a sunset. The Echo becomes a friend at the end and joins the squad (`S.seen.friend`).
+- Canon: the final charter chart has sixty districts, six anchors are left (five surface, one Void). Tuesday repeats; Pim chooses sunset orange. The Echo asks its second original question, chooses its name and joins the squad (`S.seen.friend`). See `docs/SAGA.md` and `docs/PLAN.md`.
 - Motion stays gentle: `S.set.steady` (on by default) turns off head bob, tilt and view kick. New camera moves must respect it.
 - Queen L is blonde and Thrillhouse is bald, in every game.
 - Every new `js/*.js` file needs a `modulepreload` line in `index.html`: it is also the offline file list.
