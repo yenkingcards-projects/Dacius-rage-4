@@ -3,9 +3,9 @@
 import * as T from '../lib/three.min.js';
 export const TEX = { paint: 0, wood: 1, metal: 2, stone: 3, cloth: 4, feather: 5, bark: 6, gravel: 7, snow: 8, turf: 9, cliff: 10, gloss: 11, crystal: 12, straw: 13, leaf: 14, needle: 15, skin: 16, rubber: 17, glass: 18, brass: 19, steel: 20, beak: 21 }; // 16 and up borrow a texture but take light their own way
 // metres one tile covers, by layer
-export const TILE = [1.6, 1.3, 1.2, 1.7, .55, .62, 1.1, 2.6, 3.2, 2.2, 5.5, 1, 1.6, .9, 1, 1, .5, .5, 1, 1.2, 1.2, .5];
+export const TILE = [1.6, 1.3, 1.2, 1.7, .55, .8, 1.1, 2.6, 3.2, 2.2, 5.5, 1, 1.6, .9, 1, 1, .5, .5, 1, 1.2, 1.2, .5];
 // how each layer takes light: [metal, rough, bump, how much lightness shows]
-export const FEEL = [[.06, .62, .7, .75], [0, .74, 1.1, 1.15], [.72, .4, .45, .7], [0, .88, 1.5, 1.1], [0, .92, .9, .8], [0, .8, .85, .75], [0, .92, 1.7, 1.2], [0, .93, 1.3, 1.1], [0, .62, .6, .5], [0, .95, 1.2, 1.2], [0, .86, 1.8, 1.1], [0, .16, .06, .15], [.05, .12, .6, .9], [0, .85, 1.3, 1.2], [0, .62, .5, .9], [0, .75, .5, .9], [0, .5, .2, .3], [0, .8, .4, .4], [.1, .06, .03, .1], [.95, .26, .3, .5], [.9, .34, .4, .8], [0, .36, .25, .35]];
+export const FEEL = [[.06, .62, .7, .75], [0, .74, 1.1, 1.15], [.72, .4, .45, .7], [0, .88, 1.5, 1.1], [0, .92, .9, .8], [0, .84, .42, .6], [0, .92, 1.7, 1.2], [0, .93, 1.3, 1.1], [0, .62, .6, .5], [0, .95, 1.2, 1.2], [0, .86, 1.8, 1.1], [0, .16, .06, .15], [.05, .12, .6, .9], [0, .85, 1.3, 1.2], [0, .62, .5, .9], [0, .75, .5, .9], [0, .5, .2, .3], [0, .8, .4, .4], [.1, .06, .03, .1], [.95, .26, .3, .5], [.9, .34, .4, .8], [0, .36, .25, .35]];
 // which picture a layer borrows
 export const FROM = i => i < 16 ? i : i === 19 || i === 20 ? 2 : 11;
 const FS = `precision highp float; precision highp int; varying vec2 v; uniform int L;
