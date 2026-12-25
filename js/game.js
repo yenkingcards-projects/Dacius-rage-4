@@ -109,6 +109,11 @@ export class Game {
   // ---- endings ----
   win() { if (this.over) return; this.over = 'win'; this.o.onWin(this); }
   lose() { if (this.over || this.failT) return; this.failT = 1; this.count.down++; S.stats.tuesdays++; persist(); sfx('down'); stopMusic(); this.slow = 1.4; this.hud.fail(); }
+  // the picture came out black: take away anything that could be in front of the eye, and put lost things back (js/guard.js calls this)
+  mend() {
+    this.fx.clear(); const ok = o => Math.abs(o.x + o.y + o.z + (o.yaw || 0) + (o.pitch || 0)) < 1e5, c = this.cp || this.L.start, y = this.L.height(c.x, c.z), p = this.p, fl = this.gfx.flash; if (!ok(p)) Object.assign(p, { x: c.x, y, z: c.z, yaw: 0, pitch: 0, vx: 0, vy: 0, vz: 0 });
+    for (const m of [...this.crew.l, ...this.champs]) if (!ok(m)) Object.assign(m, { x: c.x + 2, y, z: c.z + 2, yaw: 0, pitch: 0 }); for (const f of this.foes.l) if (!ok(f)) { f.gone = 1; f.hp = 0; } if (!(fl.intensity < 1e4)) fl.intensity = 0;
+  }
   again() {
     const c = this.cp, p = this.p; this.failT = 0; for (const f of this.foes.l) if (!f.side) { f.gone = 1; f.hp = 0; } this.foes.l = this.foes.l.filter(f => !f.gone); this.shots.l.length = 0; this.q = []; this.turrets.rings.length = 0; this.fx.clear(); this.progT = this.t; this.hud.bars(0); if (this.st === 'crack') { this.calm = false; } Object.assign(p, { x: c.x, z: c.z, y: this.L.height(c.x, c.z), hp: p.max, low: false, look: null, shield: 40, dead: false, vx: 0, vy: 0, vz: 0, pitch: 0, slow: 0, hurt: 0, shake: 0, scope: 0 }); I.reset(); for (const g of p.guns) { g.ammo = g.mag; g.re = 0; }
     for (const m of this.crew.l) { m.down = 0; m.hp = m.max; const s = this.L.near(c.x, c.z, 4); m.x = s[0]; m.z = s[1]; } if (this.st === 'push') { this.cap = 0; const tries = this.tries[c.point] = (this.tries[c.point] || 0) + 1; this.waves = 0; this.point = c.point; for (const t of this.turrets.l) if (!t.side && t.hp > 0) { t.hp = Math.min(t.max, t.hp + t.max * .3 * Math.max(0, 1 - tries * .34)); t.st = 'idle'; t.tg = null; } } else if (this.st === 'hold') { this.hold = Math.max(0, this.hold - .18); this.surge = Math.floor(this.hold * this.L.map.surge.split('|').length); this.dripT = 6; } else if (this.boss) { this.boss.atk = 5; if (this.boss.st !== 'rise') this.boss.wind(); } this.rage = Math.max(this.rage, 55);
