@@ -265,7 +265,7 @@ const skyMat = () => new T.ShaderMaterial({ side: T.BackSide, depthWrite: false,
 
 // ---- finish: glow, sun shafts, tone, colour ----
 const FS = `varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }`;
-const pass = (f, u) => new T.ShaderMaterial({ vertexShader: FS, fragmentShader: `varying vec2 v; ${f}`, uniforms: u, depthTest: false, depthWrite: false });
+const pass = (f, u) => new T.ShaderMaterial({ vertexShader: FS, fragmentShader: `varying vec2 v;\n${f}`, uniforms: u, depthTest: false, depthWrite: false });
 
 const BLANK = new T.DataTexture(new Uint8Array([255, 0, 0, 0]), 1, 1); BLANK.needsUpdate = true;
 export class Gfx {
