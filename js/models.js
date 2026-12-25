@@ -1,17 +1,25 @@
 // Every model in the game, built from simple shapes. Everything faces north (-z). Part numbers match the rigs in gfx.js.
-import { kit } from './geo.js';
+import { kit, MADE, KIT } from './geo.js';
 export { gild } from './geo.js';
 import { CHAMPS, TROOPS } from './data.js';
+import { rng } from './math.js';
 const PI = Math.PI, STEEL = '#8f9bab', DARK = '#262a33', WOOD = '#9a6a3c', WOOD2 = '#7a4f2b', BRASS = '#d9a441', CREAM = '#f4ead2', ORANGE = '#f08a24', PURP = '#8a2ae0';
+
+// what things are made of, by colour. Anything not named here is made of its model's own stuff (see dress, at the end)
+const made = (m, l) => { for (const c of l.split(' ')) MADE[c] = m; };
+made('wood', `${WOOD} ${WOOD2} #b8844e #a06f3e #8f6236 #a5743f #c79257 #b07c44 #5a3a22 #d9b27a #a9764a #92633c #b0563a #9c4a32 #4a2c1a #6a4228 #8a5a36 #4a3020 #59643c #7d8a5a`);
+made('steel', `${STEEL} ${DARK} #c4ccd6 #aab4c2 #b9c3d0 #a5b0be #5f6b7c #3a3a42 #2a2a30 #5a626e #2a2e38 #2c3038 #1c2026 #9aa6b4 #c8d2de #3b4150 #5a6474 #b8c2ce #3a3f4a #4b5563 #8a93a3 #6b7280`);
+made('brass', `${BRASS} #e8b030 #ffcf3a #c9a23a #ffd04a`); made('bark', '#7a5636 #6b4a30 #54382a'); made('beak', `${ORANGE} #c9641a`);
+made('stone', '#8b8f98 #7a7f8a #969aa2 #6c717c #9a9488 #8a8478 #b3ada3 #7a7468 #6f747f #858a95 #5a5f6a #9aa0a8 #6f747e #7f858f #8d939c'); made('rubber', '#17171b #1a1614'); made('glass', '#22303c');
 
 // ---- ducks: 0 body, 1 head, 2 and 3 feet, 4 and 5 wings ----
 function duck(k, o) {
   const c = o.c, w = o.w || c, nk = o.neck || 0, hy = 1.14 + nk;
-  k.part(0).sph(.46, c, 0, .62, .02, { sx: .95, sy: .86, sz: 1.12, seg: 14, rows: 10 }).sph(.33, o.belly || c, 0, .54, -.2, { sx: .95, sy: .9, sz: .95 }).sph(.2, c, 0, .82, .5, { sx: .7, sy: .55, sz: 1.2, rx: .75 });
+  k.part(0).sph(.46, c, 0, .62, .02, { sx: .95, sy: .86, sz: 1.12, seg: 20, rows: 15, mix: [o.belly || c, 0, -.55, -.85, .15, .5] }).sph(.33, o.belly || c, 0, .54, -.2, { sx: .95, sy: .9, sz: .95, seg: 14, mix: [c, 0, .8, .6, .1, .5] }).sph(.2, c, 0, .82, .5, { sx: .7, sy: .55, sz: 1.2, rx: .75 });
   if (nk) k.cyl(.13, .2, .5 + nk, c, 0, .92 + nk / 2, -.2, { rx: -.12 }); else k.cyl(.2, .28, .3, c, 0, .92, -.14);
-  k.part(1, 0, hy - .12, -.16).sph(.3, o.head || c, 0, hy, -.2, { seg: 14, rows: 10 });
+  k.part(1, 0, hy - .12, -.16).sph(.3, o.head || c, 0, hy, -.2, { seg: 18, rows: 13 });
   k.sph(.15, ORANGE, 0, hy - .06, -.5, { sx: 1.05, sy: .36, sz: 1.35 }).sph(.12, '#c9641a', 0, hy - .12, -.47, { sx: 1, sy: .3, sz: 1.2 });
-  for (const s of [-1, 1]) k.sph(.078, '#ffffff', s * .15, hy + .07, -.42, { seg: 8, rows: 6 }).sph(.045, '#140a1a', s * .155, hy + .075, -.485, { seg: 6, rows: 4 }).sph(.05, o.eye || '#c060ff', s * .155, hy + .08, -.475, { em: .55, seg: 6, rows: 4, sx: .9, sy: .9, sz: .6 }).box(.15, .035, .05, o.brow || '#40240c', s * .15, hy + .17, -.44, { rz: (o.nice ? -.6 : 1) * s * .42 , b: .01 });
+  for (const s of [-1, 1]) k.sph(.078, '#ffffff', s * .15, hy + .07, -.42, { seg: 10, rows: 8, m: 'gloss' }).sph(.045, '#140a1a', s * .155, hy + .075, -.485, { seg: 8, rows: 6, m: 'gloss' }).sph(.05, o.eye || '#c060ff', s * .155, hy + .08, -.475, { em: .55, seg: 6, rows: 4, sx: .9, sy: .9, sz: .6 }).box(.15, .035, .05, o.brow || '#40240c', s * .15, hy + .17, -.44, { rz: (o.nice ? -.6 : 1) * s * .42 , b: .01 });
   for (const s of [-1, 1]) if (!o.noFeet) k.part(s < 0 ? 2 : 3, s * .19, .34, 0).cyl(.045, .05, .3, ORANGE, s * .19, .2, 0, { seg: 8 }).box(.24, .06, .34, ORANGE, s * .19, .05, -.09, { b: .025 });
   for (const s of [-1, 1]) k.part(s < 0 ? 5 : 4, s * .4, .78, 0).sph(.3, w, s * .47, .62, .06, { sx: .34, sy: .78, sz: 1.15 });
 }
@@ -34,8 +42,8 @@ function person(k, o) {
   k.part(0).box(.56, .62, .36, o.a, 0, 1.02, 0, { b: .12, taper: 1.12 }).box(.5, .2, .34, o.pants || '#3a3440', 0, .7, 0, { b: .07 }).box(.58, .08, .38, o.trim, 0, .78, 0, { b: .03 }).box(.12, .12, .06, o.trim, 0, .78, -.19, { b: .02 });
   k.box(.42, .34, .1, o.hi, 0, 1.12, -.17, { b: .05 }).sph(.075, o.color || o.trim, 0, 1.13, -.24, { em: .6, sz: .5 });
   for (const s of [-1, 1]) k.sph(.19, o.hi, s * .37, 1.27, 0, { sy: .8 }).tor(.15, .025, o.trim, s * .38, 1.22, 0, { rx: PI / 2 });
-  k.part(1, 0, 1.36, 0).box(.5, .5, .46, o.skin, 0, 1.64, -.01, { b: .17 });
-  for (const s of [-1, 1]) k.sph(.055, '#ffffff', s * .12, 1.66, -.235, { sz: .5, seg: 8, rows: 6 }).sph(.034, '#1a1014', s * .12, 1.66, -.262, { sz: .5, seg: 8, rows: 6 }).box(.12, .035, .04, o.hair, s * .12, 1.755, -.235, { rz: s * (o.soft ? -.2 : .3), b: .01 }).sph(.06, o.skin, s * .26, 1.62, 0, { sx: .5 });
+  for (const c of [o.skin]) MADE[c] = 'skin'; MADE[o.boots] = MADE[o.boots] || 'rubber'; k.part(1, 0, 1.36, 0).box(.5, .5, .46, o.skin, 0, 1.64, -.01, { b: .17 });
+  for (const s of [-1, 1]) k.sph(.055, '#ffffff', s * .12, 1.66, -.235, { sz: .5, seg: 8, rows: 6, m: 'gloss' }).sph(.034, '#1a1014', s * .12, 1.66, -.262, { sz: .5, seg: 8, rows: 6, m: 'gloss' }).box(.12, .035, .04, o.hair, s * .12, 1.755, -.235, { rz: s * (o.soft ? -.2 : .3), b: .01 }).sph(.06, o.skin, s * .26, 1.62, 0, { sx: .5 });
   k.sph(.045, o.skin, 0, 1.6, -.26);
   const H = o.hair;
   if (o.helmet) k.sph(.31, o.helmet, 0, 1.74, 0, { sy: .85, seg: 16 }).cyl(.34, .35, .05, o.helmet, 0, 1.72, 0, { seg: 18 }).box(.36, .05, .1, o.trim, 0, 1.76, -.29, { b: .02 });
@@ -101,6 +109,11 @@ export const TURRET_GEO = {
 const plank = (k, n, w, h, d, y, z, c1 = WOOD, c2 = WOOD2) => { for (let i = 0; i < n; i++) k.box(w / n * .94, h, d, i % 2 ? c1 : c2, -w / 2 + w / n * (i + .5), y, z, { b: .03 }); };
 const roof = (k, w, d, y, c, h = 1.1) => { const a = Math.atan2(h, d / 2), l = Math.hypot(h, d / 2) + .3; for (const s of [-1, 1]) for (let i = 0; i < 4; i++) k.box(w + .5, .12, l / 4 + .06, i % 2 ? c[0] : c[1], 0, y + h - (i + .5) / 4 * h + .05, s * (i + .5) / 4 * (d / 2 + .25), { rx: s * a, b: .03 }); };
 const ladder = (k, z, h) => { for (const s of [-1, 1]) k.box(.1, h, .1, '#ffc02a', s * .42, h / 2, z + .12, { b: .02 }); for (let i = 0; i < h / .42 - 1; i++) k.box(.8, .08, .08, '#ffe08a', 0, .35 + i * .42, z + .12, { b: .02 }); };
+// a crown of leaf cards. Each one takes light as if the whole crown were one soft ball, so it reads as a tree and not as paper
+const hex2 = (a, b, f) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - f) + parseInt(b.slice(i, i + 2), 16) * f).toString(16).padStart(2, '0')).join('');
+function leaves(k, R, puffs, [lo, hi], size, cy) {
+  for (const [x, y, z, r, n] of puffs) for (let i = 0; i < n; i++) { const u = 1 - (i + .5) / n * 1.75, a = i * 2.39996, q = Math.sqrt(Math.max(0, 1 - u * u)), dx = Math.cos(a) * q, dz = Math.sin(a) * q, d = r * R.r(.72, .98), X = x + dx * d, Y = y + u * d * .85, Z = z + dz * d, l = Math.hypot(X * .8 + dx, (Y - cy) * .8 + u + .3, Z * .8 + dz) || 1, f = Math.max(0, Math.min(1, (Y - cy + 1.6) / 3.4)) * .75 + R() * .25, s = size * R.r(.8, 1.2); k.card(s, s, hex2(lo, hi, f), X, Y, Z, { rx: R.r(-1, 1), ry: a + R.r(-.6, .6) + PI / 2, rz: R.r(0, 6), m: 'leaf' }, [(X * .8 + dx) / l, ((Y - cy) * .8 + u + .3) / l, (Z * .8 + dz) / l]); }
+}
 export const PROP_GEO = {
   crate() { const k = kit(); k.box(1.5, 1.4, 1.5, WOOD, 0, .72, 0, { b: .04 }); for (const s of [-1, 1]) for (const t of [-1, 1]) k.box(.18, 1.5, .18, WOOD2, s * .7, .75, t * .7, { b: .03 }).box(1.56, .16, .16, WOOD2, 0, .75 + t * .66, s * .7, { b: .03 }).box(.16, .16, 1.56, WOOD2, s * .7, .75 + t * .66, 0, { b: .03 }); k.box(.5, .5, .04, '#e3a83a', 0, .76, -.76, { b: 0 }); return k.done(); },
   crate2() { const k = kit(); k.box(2.4, 2.3, 2.4, '#7d8a5a', 0, 1.18, 0, { b: .05 }); for (const s of [-1, 1]) for (const t of [-1, 1]) k.box(.24, 2.4, .24, '#59643c', s * 1.14, 1.2, t * 1.14, { b: .04 }).box(2.5, .2, .2, '#59643c', 0, 1.2 + t * 1.08, s * 1.14, { b: .04 }).box(.2, .2, 2.5, '#59643c', s * 1.14, 1.2 + t * 1.08, 0, { b: .04 }).box(2.6, .16, .06, '#59643c', 0, 1.2, s * 1.2, { rz: .76, b: .02 }); return k.done(); },
@@ -120,10 +133,11 @@ export const PROP_GEO = {
   sedan() { const k = kit(); car(k, 0, 0, '#dfe5ec'); return k.done({ ao: .3 }); },
   pipe() { const k = kit(); k.cyl(.95, .95, 5.3, '#8a7a68', 0, .95, 0, { rz: PI / 2, seg: 20 }).cyl(.8, .8, 5.34, '#241c18', 0, .95, 0, { rz: PI / 2, seg: 20 }); for (const x of [-2.6, 0, 2.6]) k.tor(.97, .07, '#6b5c4c', x, .95, 0, { ry: PI / 2 }); return k.done(); },
   tent() { const k = kit(); for (const s of [-1, 1]) k.box(2.9, .1, 3.8, s < 0 ? '#6a3a9a' : '#5a2f88', s * .98, 1.35, 0, { rz: s * -.92, b: .02 }); k.cyl(.07, .07, 4.2, WOOD2, 0, 2.62, 0, { rx: PI / 2 }).box(1.7, 1.7, .05, '#0c0412', 0, .85, 1.84, { taper: .2, b: 0 }).sph(.35, '#c060ff', 0, .8, 1.7, { em: .8, sz: .2 }).box(.5, .5, .06, '#ffd04a', 0, 2.2, 1.9, { rz: .785, b: 0 }); return k.done(); },
-  tree() { const k = kit(); k.cyl(.2, .42, 3.4, '#6b4a30', 0, 1.7, 0, { seg: 8 }); for (const [x, y, z, r, c] of [[0, 4.6, 0, 1.75, '#4f8a35'], [1.15, 3.9, .3, 1.15, '#447c2e'], [-1.1, 4, -.3, 1.2, '#5c9a3e'], [.2, 3.8, 1.1, 1.1, '#417529'], [-.1, 5.7, -.2, 1.15, '#68a848'], [.3, 3.9, -1.1, 1.05, '#4a8432']]) k.sph(r, c, x, y, z, { seg: 9, rows: 7, sy: .86 }); return k.done({ ao: .35, aoH: 5 }); },
-  pine() { const k = kit(); k.cyl(.16, .34, 2, '#54382a', 0, 1, 0, { seg: 7 }); for (let i = 0; i < 5; i++) k.cyl(.05, 1.75 - i * .3, 1.75, i % 2 ? '#2c5a4a' : '#24503f', 0, 2.1 + i * 1.05, 0, { seg: 9 }).cyl(.03, 1.1 - i * .2, .9, '#e6eef8', 0, 2.62 + i * 1.05, 0, { seg: 9 }); return k.done({ ao: .4, aoH: 4 }); },
-  rock() { const k = kit(); k.sph(1.35, '#8a847c', 0, .7, 0, { seg: 7, rows: 5, sy: .85, sz: .88 }).sph(.7, '#7a756e', .8, .45, .5, { seg: 6, rows: 4, sy: .8 }).sph(.55, '#969088', -.8, .4, -.45, { seg: 6, rows: 4 }); return k.done(); },
-  rock2() { const k = kit(); k.sph(2.3, '#6e6a74', 0, 1.3, 0, { seg: 7, rows: 6, sy: 1.05, sz: .86, ry: .4 }).sph(1.3, '#625e68', 1.2, .7, .7, { seg: 6, rows: 5 }).sph(1.1, '#7a7682', -1.1, 2.3, -.3, { seg: 6, rows: 5, sy: 1.2 }); return k.done({ aoH: 2 }); },
+  tree() { const k = kit(), R = rng(7); k.cyl(.17, .4, 3.4, '#6b4a30', 0, 1.7, 0, { seg: 9 }); for (let i = 0; i < 5; i++) { const a = i * PI * .4; k.box(.14, .5, .5, '#6b4a30', Math.sin(a) * .34, .12, Math.cos(a) * .34, { ry: a, rx: .5, b: .06 }); } for (const [a, h, l] of [[0, 2.9, 1.5], [2.1, 3, 1.4], [4.3, 2.7, 1.5]]) k.cyl(.05, .13, l, '#6b4a30', Math.sin(a) * .5, h + .4, Math.cos(a) * .5, { rz: -Math.sin(a) * .8, rx: Math.cos(a) * .8, seg: 6 });
+    leaves(k, R, [[0, 4.8, 0, 1.7, 46], [1.2, 4, .3, 1.15, 26], [-1.15, 4.1, -.3, 1.2, 26], [.2, 3.8, 1.15, 1.1, 24], [-.1, 5.9, -.2, 1.15, 24], [.3, 3.9, -1.15, 1.05, 22]], ['#3f7a2a', '#79b94c'], 1.25, 4.6); return k.done({ ao: 0 }); },
+  pine() { const k = kit(), R = rng(3); k.cyl(.1, .3, 6.6, '#54382a', 0, 3.3, 0, { seg: 7 }); for (let i = 0; i < 13; i++) { const f = i / 12, y = 1.5 + f * 5.4, r = 1.95 * Math.pow(1 - f, .8) + .3, n = Math.round(9 - f * 5); for (let j = 0; j < n; j++) { const a = j / n * PI * 2 + i * 1.1 + R.r(-.2, .2), dr = .42 + R.r(-.1, .12), s = r * R.r(.9, 1.12), h = [Math.sin(a) * .55, .8, Math.cos(a) * .55]; for (const [c, up, m] of [['#1f5240', 0, 1], ['#dfeaf6', .07, .8]]) k.card(s * .95 * m, s * m, c, Math.sin(a) * s * .5 * Math.cos(dr), y - s * .5 * Math.sin(dr) + up, Math.cos(a) * s * .5 * Math.cos(dr), { rx: PI / 2 + dr, ry: a, m: 'needle', order: 1 }, h); } } return k.done({ ao: .3, aoH: 5 }); },
+  rock() { const k = kit(); k.rock(1.35, '#8a847c', 0, .55, 0, { sy: .9, sz: .88, seed: 4, n: 10 }).rock(.7, '#7a756e', .95, .3, .6, { sy: .8, seed: 9, n: 6 }).rock(.5, '#969088', -.95, .25, -.55, { seed: 14, n: 6 }); return k.done({ ao: .55 }); },
+  rock2() { const k = kit(); k.rock(2.3, '#6e6a74', 0, 1.3, 0, { sy: 1.15, sz: .86, ry: .4, seed: 21, n: 13 }).rock(1.25, '#625e68', 1.4, .5, .9, { seed: 23, n: 8 }).rock(.8, '#7a7682', -1.5, .3, .9, { seed: 27, n: 7 }).rock(.42, '#6e6a74', .5, .2, 1.95, { seed: 29, n: 5 }); return k.done({ aoH: 2, ao: .55 }); },
   lamp() { const k = kit(); k.cyl(.07, .1, 3, '#2a2e38', 0, 1.5, 0, { seg: 8 }).cyl(.2, .26, .18, '#2a2e38', 0, .09, 0).box(.4, .5, .4, '#ffbe5a', 0, 3.1, 0, { em: 1, b: .06 }).cyl(.05, .36, .24, '#2a2e38', 0, 3.46, 0, { seg: 6 }); for (const s of [-1, 1]) for (const t of [-1, 1]) k.box(.05, .56, .05, '#2a2e38', s * .2, 3.1, t * .2, { b: 0 }); return k.done(); },
   table() { const k = kit(); plank(k, 5, 3, .12, 1.2, .9, 0, '#b8844e', '#a5743f'); for (const s of [-1, 1]) k.box(.14, .86, 1, WOOD2, s * 1.2, .44, 0); k.cyl(.2, .2, .05, '#ffffff', -.7, .99, 0).sph(.13, '#c0562e', -.7, 1.04, 0, { sy: .6 }).cyl(.2, .2, .05, '#ffffff', .6, .99, .2).cyl(.08, .07, .2, '#4a90d8', .1, 1.06, -.3); return k.done(); },
   smoker() { const k = kit(); k.cyl(.8, .8, 3, '#2c3038', 0, 1.35, 0, { rz: PI / 2, seg: 18 }).cyl(.84, .84, .1, '#c4502e', -1, 1.35, 0, { rz: PI / 2, seg: 18 }).cyl(.84, .84, .1, '#c4502e', 1, 1.35, 0, { rz: PI / 2, seg: 18 }).cyl(.16, .16, 1.4, '#2c3038', -1.2, 2.6, 0).box(1.6, .1, .1, BRASS, 0, 1.5, .84).box(2.4, .16, .04, '#ff7a2a', 0, .86, .7, { em: 1, b: 0 }); for (const s of [-1, 1]) for (const t of [-1, 1]) k.box(.14, .8, .14, '#1c2026', s * 1.2, .4, t * .5); return k.done(); },
@@ -171,7 +185,8 @@ export const PAGE_GEO = () => { const k = kit(); k.box(.5, .66, .08, '#6a2a3a', 
 export const BUTTERFLY_GEO = () => { const k = kit(); for (const s of [-1, 1]) k.part(s < 0 ? 4 : 5, 0, 0, 0).sph(.16, '#ff9a2a', s * .16, 0, -.04, { sy: .05, em: .8 }).sph(.1, '#ffc04a', s * .12, 0, .14, { sy: .05, em: .8 }); k.part(0).sph(.04, '#1a1014', 0, 0, 0, { sz: 3 }); return k.done({ ao: 0 }); };
 
 // ---- the Cuckoo: a clock the size of a house. Moving bits are separate so boss.js can swing them ----
-export function clockGeo() {
+export function clockGeo() { const was = { ...KIT }; KIT.def = 'wood'; try { return clock(); } finally { Object.assign(KIT, was); } }
+function clock() {
   const a = kit(), W1 = '#6a4228', W2 = '#8a5a36';
   a.box(13, 13, 6, W1, 0, 13, 0, { b: .5 }).box(11.6, 11.4, .6, W2, 0, 13, 3, { b: .3 }); for (const s of [-1, 1]) { a.box(9.6, .9, 8, '#4a2c1a', s * 3.9, 21.6, 0, { rz: s * -.62, b: .2 }); for (let i = 0; i < 6; i++) a.box(1.7, .3, 8.4, i % 2 ? '#7a3a5a' : '#8f4a6c', s * (.7 + i * 1.35), 24.1 - i * .98, 0, { rz: s * -.62, b: .1 }); a.box(1.1, 12.5, 1, '#c9a23a', s * 6.2, 13, 3, { b: .2 }).sph(1, '#c9a23a', s * 6.2, 19.6, 3); }
   a.cyl(4.6, 4.6, .5, '#f4ead2', 0, 11.6, 3.4, { rx: PI / 2, seg: 40, em: .18 }).tor(4.7, .35, BRASS, 0, 11.6, 3.6, { seg: 40, em: .12 }); for (let i = 0; i < 12; i++) a.box(i % 3 ? .22 : .42, i % 3 ? .7 : 1.1, .2, '#3a2418', Math.sin(i * PI / 6) * 3.8, 11.6 + Math.cos(i * PI / 6) * 3.8, 3.75, { rz: -i * PI / 6, b: .03 });
@@ -183,3 +198,8 @@ export function clockGeo() {
   const pend = kit(); pend.box(.3, 6, .2, BRASS, 0, -3, 0).cyl(1.3, 1.3, .3, '#ffd04a', 0, -6.4, 0, { rx: PI / 2, seg: 28, em: .25 }).sph(.7, '#c0392b', 0, -6.4, .15, { sz: .3, em: .4 });
   return { body: a.done({ aoH: 8, ao: .5 }), hour: hand(2.8, .34), min: hand(4, .24), doorL: door(1), doorR: door(-1), bird: bird.done({ ao: .2 }), cone: cone.done({ ao: 0 }), pend: pend.done({ ao: 0 }) };
 }
+
+// what each model is made of when its colours do not say, and how fine its texture is (small things need a finer one)
+const dress = (o, def, tex = 1) => { for (const id in o) { const f = o[id], d = typeof def === 'string' ? def : def[id] || def._; o[id] = (...a) => { const was = { ...KIT }; KIT.def = d; KIT.tex = tex; try { return f(...a); } finally { Object.assign(KIT, was); } }; } };
+dress(DUCK_GEO, 'feather', 1.15); dress(PEOPLE, 'cloth', 1.6); dress(TURRET_GEO, 'paint', 1.3); dress(GUN_GEO, 'paint', 5); dress(SHOT_GEO, 'skin', 3);
+dress(PROP_GEO, { _: 'paint', bags: 'cloth', tent: 'cloth', cushion: 'cloth', hay: 'straw', rock: 'cliff', rock2: 'cliff', crystal: 'crystal', throne: 'cloth', gear: 'brass', fence: 'wood', planks: 'wood', mill: 'wood', window: 'stone', keep: 'stone', wall: 'stone', statue: 'stone', amp: 'cloth' });

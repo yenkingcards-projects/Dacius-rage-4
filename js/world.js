@@ -34,7 +34,7 @@ export class World {
     }
     const g = this.keep(new T.BufferGeometry()); for (const [k, a, s] of [['position', P, 3], ['normal', N, 3], ['color', C, 3], ['aGr', G, 2], ['aEm', new Float32Array(n), 1]]) g.setAttribute(k, new T.BufferAttribute(a, s)); g.setIndex(I);
     this.cap = { uCap: { value: L.points.map(p => new T.Vector4(p.x, p.z, p.zone, 0)) }, uCapC: { value: L.points.map(() => new T.Color('#b03cff')) } };
-    const c = this.look.ground, m = this.keep(skin({ ground: 1, rough: .92, env: .5, uniforms: { ...this.cap, gA: { value: new T.Color(c[0]) }, gB: { value: new T.Color(c[1]) }, gC: { value: new T.Color(c[2]) }, gD: { value: new T.Color(c[3]) } } }));
+    const c = this.look.ground, m = this.keep(skin({ ground: 1, rough: .92, env: .5, uniforms: { ...this.cap, gA: { value: new T.Color(c[0]) }, gB: { value: new T.Color(c[1]) }, gC: { value: new T.Color(c[2]) }, gD: { value: new T.Color(c[3]) }, gLay: { value: new T.Vector3(...(this.look.lay || [9, 7, 10])) }, gWet: { value: this.look.wet || 0 } } }));
     const mesh = new T.Mesh(g, m); mesh.receiveShadow = true; mesh.castShadow = false; mesh.frustumCulled = false; this.g.add(mesh);
     this.hTex = this.keep(new T.DataTexture(F, GW, GH, T.RGBAFormat, T.FloatType)); this.hTex.minFilter = this.hTex.magFilter = T.NearestFilter; this.hTex.needsUpdate = true;
   }
@@ -63,7 +63,7 @@ export class World {
   }
   props() {
     const by = {}; for (const p of this.L.props) (by[p.k] = by[p.k] || []).push(p); const o = new T.Object3D();
-    for (const k in by) { const l = by[k], metal = /car|sedan|container|pipe|drum|smoker|gear/.test(k), m = instanced(propGeo(k), k === 'tree' || k === 'pine' ? mat('wind', { wind: 1, rough: .85 }) : k === 'sedan' ? mat('sedan', { rough: .25, metal: .6, env: 1.3 }) : metal ? mat('metal', { rough: .5, metal: .35, env: 1 }) : mat('prop', { rough: .78 }), l.length); l.forEach((p, i) => { o.position.set(p.x, p.y, p.z); o.rotation.set(0, p.r, 0); o.scale.setScalar(p.s); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.count = l.length; m.instanceMatrix.needsUpdate = true; this.pm = this.pm || {}; this.pm[k] = { m, l }; this.g.add(m); this.own.push({ dispose: () => m.dispose() }); }
+    for (const k in by) { const l = by[k], metal = /car|sedan|container|pipe|drum|smoker|gear/.test(k), m = instanced(propGeo(k), k === 'tree' || k === 'pine' ? mat('wind', { wind: 1, leaf: 1 }) : k === 'sedan' ? mat('sedan', { rough: .25, metal: .6, env: 1.3 }) : metal ? mat('metal', { rough: .5, metal: .35, env: 1 }) : mat('prop', { rough: .78 }), l.length); l.forEach((p, i) => { o.position.set(p.x, p.y, p.z); o.rotation.set(0, p.r, 0); o.scale.setScalar(p.s); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.count = l.length; m.instanceMatrix.needsUpdate = true; this.pm = this.pm || {}; this.pm[k] = { m, l }; this.g.add(m); this.own.push({ dispose: () => m.dispose() }); }
     // real light from a few lamps, the nearest ones only
     this.lamps = this.L.props.filter(p => p.k === 'lamp' || p.k === 'window').map(p => new T.Vector3(p.x, p.y + 3, p.z)); this.lampL = [0, 1].map(() => { const l = new T.PointLight('#ffb45a', 0, 17, 1.6); this.g.add(l); return l; });
   }

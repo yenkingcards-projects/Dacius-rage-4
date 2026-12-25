@@ -2,13 +2,19 @@
 // One shared set of uniforms (U) feeds every material, so the whole world can bend toward the hole at once.
 import * as T from '../lib/three.min.js';
 import { clamp, damp, fbm, noise } from './math.js';
+import { bakeTex, FEEL, FROM, TEX } from './tex.js';
 
 export const U = {
   uTime: { value: 0 }, uHole: { value: new T.Vector4(0, 60, 0, 0) }, // xyz place, w pull
   uSun: { value: new T.Vector3(.4, .5, .3).normalize() }, uSunCol: { value: new T.Color('#ffd9a0') },
   uFog: { value: new T.Color('#a8c4d8') }, uFogSun: { value: new T.Color('#ffd9a0') }, uFogK: { value: new T.Vector3(.008, .06, 0) }, // density, height falloff, base height
   uNoise: { value: null }, uRim: { value: new T.Color('#88aaff') }, uEcho: { value: new T.Color('#a03cff') }, uWind: { value: 1 },
+  uTex: { value: null }, uCS: { value: .5 }, uShM: { value: null }, uShX: { value: new T.Matrix4() }, // surfaces, how dark cloud shadows are, the sun's shadow map and the way into it
 };
+const F1 = v => Number(v).toFixed(3), n1 = FEEL.length;
+const FEELS = `const vec4 FEEL[${n1}]=vec4[${n1}](${FEEL.map(f => `vec4(${f.map(F1).join()})`).join()}); const float FROM[${n1}]=float[${n1}](${FEEL.map((_, i) => F1(FROM(i))).join()});`;
+// drifting cloud shade, the same everywhere it is asked for
+export const CLOUDS = `uniform float uCS; float shade(vec3 p){ vec2 u=(p.xz-uSun.xz/max(.25,uSun.y)*p.y)*.0062+uTime*vec2(.0042,.0021); float n=texture2D(uNoise,u).r*.72+texture2D(uNoise,u*2.7).g*.28; return 1.-uCS*smoothstep(.44,.6,n); }`;
 const NOISE = `
 uniform sampler2D uNoise; uniform float uTime; uniform vec4 uHole;
 vec3 warp(vec3 p){ if(uHole.w<=0.) return p; vec3 d=uHole.xyz-p; float l=length(d.xz); float k=uHole.w*exp(-l*.028); float s=sin(p.x*.35+uTime*1.3)*cos(p.z*.31-uTime); p.y+=k*(9.*k+s*1.1); float a=k*.22; vec2 q=p.xz-uHole.xz; p.xz=uHole.xz+mat2(cos(a),-sin(a),sin(a),cos(a))*q*(1.-k*.12); return p; }`;
@@ -29,11 +35,11 @@ const RIG = [`void rig(inout vec3 p, inout vec3 n){}`,
   void rig(inout vec3 p, inout vec3 n){ if(aPart>.5){ if(aPart>2.5&&aPart<3.5){ p-=aPiv; rZ(p,iA.z); rZ(n,iA.z); p+=aPiv; } if(aPart>3.5){ p-=aPiv; float a=uTime*(iB.z>.5?0.:2.4); rZ(p,a); rZ(n,a); p+=aPiv; } else if(aPart>1.5){ p-=aPiv; p.z-=iA.w*.16; rX(p,iA.y); rX(n,iA.y); p+=aPiv; } rY(p,iA.x); rY(n,iA.x); if(iB.z>.5){ rX(p,.5); rX(n,.5); p.y-=.12; } } }
   #endif`];
 
-// The shared material. o: { rig: 1 duck | 2 person | 3 turret, wind, ground, gun, rough, metal, soft }
+// The shared material. o: { rig: 1 duck | 2 person | 3 turret, wind, leaf, ground, gun, gold, rough }. What a surface is comes from aTx on the model.
 export function skin(o = {}) {
-  const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: o.rough === undefined ? .72 : o.rough, metalness: o.metal || 0, envMapIntensity: o.env || .75, side: o.side || T.FrontSide });
-  m.defines = { ...m.defines, RIG: o.rig || 0 }; if (o.gun) m.defines.GUN = 1; if (o.ground) m.defines.GROUND = 1; if (o.wind) m.defines.WIND = 1;
-  m.customProgramCacheKey = () => JSON.stringify([o.rig, o.gun, o.ground, o.wind]);
+  const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: o.rough === undefined ? .72 : o.rough, metalness: 0, envMapIntensity: o.env || 1, side: o.leaf ? T.DoubleSide : o.side || T.FrontSide, alphaToCoverage: !!o.leaf });
+  m.defines = { ...m.defines, RIG: o.rig || 0 }; for (const k of ['gun', 'ground', 'wind', 'leaf', 'gold']) if (o[k]) m.defines[k.toUpperCase()] = 1;
+  m.customProgramCacheKey = () => JSON.stringify([o.rig, o.gun, o.ground, o.wind, o.leaf, o.gold]);
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U, o.uniforms || {});
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
@@ -41,6 +47,8 @@ export function skin(o = {}) {
       ${o.rig ? RIG[1] : RIG[0]}
       #ifdef GROUND
       attribute vec2 aGr; varying vec2 vGr;
+      #else
+      attribute vec4 aTx; varying vec4 vTx;
       #endif`)
       .replace('#include <beginnormal_vertex>', `vec3 objectNormal=vec3(normal); vec3 rigP=vec3(position); rig(rigP,objectNormal); vEm=aEm; vFx=vec4(0.);
       #if RIG>0
@@ -48,6 +56,8 @@ export function skin(o = {}) {
       #endif
       #ifdef GROUND
         vGr=aGr;
+      #else
+        vTx=aTx;
       #endif`)
       .replace('#include <begin_vertex>', `vec3 transformed=rigP;`)
       .replace('#include <project_vertex>', `vec4 mvPosition=vec4(transformed,1.);
@@ -57,6 +67,7 @@ export function skin(o = {}) {
       mvPosition=modelMatrix*mvPosition;
       #ifdef WIND
         float wd=sin(uTime*1.4+mvPosition.x*.35+mvPosition.z*.27)*.5+sin(uTime*3.1+mvPosition.x*.9)*.2; mvPosition.xz+=wd*.05*max(0.,transformed.y-1.);
+        mvPosition.xyz+=.045*sin(uTime*vec3(2.3,2.9,2.1)+position.zxy*3.+mvPosition.x)*step(1.6,transformed.y);
       #endif
       vL=position; vLN=normal; 
       #ifndef GUN
@@ -67,54 +78,90 @@ export function skin(o = {}) {
         gl_Position.z=-gl_Position.w+(gl_Position.z+gl_Position.w)*.06; // drawn close, so it never pokes into a wall
       #endif`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      uniform sampler2D uNoise; uniform float uTime; uniform vec3 uSun,uSunCol,uFog,uFogSun,uFogK,uRim,uEcho; varying float vEm; varying vec3 vW; varying vec3 vL; varying vec3 vLN; varying vec4 vFx; float gN;
+      precision highp sampler2DArray; uniform sampler2DArray uTex; ${FEELS}
+      uniform sampler2D uNoise; uniform float uTime; uniform vec3 uSun,uSunCol,uFog,uFogSun,uFogK,uRim,uEcho; varying float vEm; varying vec3 vW; varying vec3 vL; varying vec3 vLN; varying vec4 vFx; ${CLOUDS}
+      float gR,gM,gCav; vec3 gNw;
       vec3 haze(vec3 c){ vec3 d=vW-cameraPosition; float l=length(d); vec3 v=d/l; float h=exp(-max(0.,(vW.y+cameraPosition.y)*.5-uFogK.z)*uFogK.y); float f=1.-exp(-max(0.,l-9.)*uFogK.x*(.3+h)); float s=pow(max(0.,dot(v,uSun)),9.)*.85; return mix(c,mix(uFog,uFogSun,s),clamp(f,0.,1.)); }
       #ifdef GROUND
-      varying vec2 vGr; uniform vec3 gA,gB,gC,gD; uniform vec4 uCap[3]; uniform vec3 uCapC[3];
+      varying vec2 vGr; uniform vec3 gA,gB,gC,gD,gLay; uniform float gWet; uniform vec4 uCap[3]; uniform vec3 uCapC[3]; float gPud,gTop;
       float hexd(vec2 p){ p=abs(p); return max(dot(p,vec2(.5,.8660254)),p.x); }
       vec4 hexc(vec2 uv){ vec2 r=vec2(1.,1.7320508),h=r*.5; vec2 a=mod(uv,r)-h,b=mod(uv-h,r)-h; vec2 g=dot(a,a)<dot(b,b)?a:b; return vec4(g,.5-hexd(g),0.); }
+      #else
+      varying vec4 vTx; vec4 gTx,gF; float gWear;
       #endif`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-      vec3 an=abs(vLN); 
       #ifdef GROUND
-        gN=texture2D(uNoise,vW.xz*.021).r; float n2=texture2D(uNoise,vW.xz*.14).g, n3=texture2D(uNoise,vW.xz*.55).b;
-        float slope=1.-normalize(vLN).y; float pth=smoothstep(.95,.35,vGr.y+(n2-.5)*.9);
-        vec3 g=mix(gA,gB,smoothstep(.3,.7,gN+(n2-.5)*.4)); g*=.78+.5*n3; vec3 dirt=gC*(.7+.6*n3*n2+.25*n2); g=mix(g,dirt,pth*.92);
-        g=mix(g,gD*(.65+.7*n2),smoothstep(.16,.34,slope+(n2-.5)*.16)); diffuseColor.rgb=g;
+        // turf (or snow, or dust) over trodden gravel over cliff, and the taller of two layers wins at the border
+        vec2 gu=vL.xz; vec3 gn=normalize(vLN); vec4 big=texture2D(uNoise,gu*.021); float n2=texture2D(uNoise,gu*.14).g;
+        vec4 t1=texture(uTex,vec3(gu*.4545,gLay.x)), t1b=texture(uTex,vec3(mat2(.8,.6,-.6,.8)*gu*.131+.4,gLay.x)), t2=texture(uTex,vec3(gu*.3846,gLay.y));
+        float sideK=smoothstep(-.12,.12,abs(gn.x)-abs(gn.z)); vec4 t3=mix(texture(uTex,vec3(vL.xy*.17,gLay.z)),texture(uTex,vec3(vL.zy*.17+.3,gLay.z)),sideK), t4=texture(uTex,vec3((abs(gn.x)>abs(gn.z)?vL.zy:vL.xy)*.62,3.));
+        float slope=1.-gn.y, pth=smoothstep(.95,.35,vGr.y+(n2-.5)*.9); 
+        float kP=smoothstep(-.12,.12,pth-.5+(t2.g-t1.g)*.38), kC=smoothstep(-.09,.09,slope-.24+(t3.g-.5)*.2+(n2-.5)*.12);
+        vec3 g=mix(gA,gB,smoothstep(.3,.7,big.r+(n2-.5)*.4))*(.35+1.3*t1.r)*(.62+.76*t1b.r);
+        vec3 dirt=gC*(.3+1.4*t2.r)*(.75+.5*big.g); vec3 rock=gD*(.2+1.6*t3.r)*(.6+.8*t4.r)*(.8+.4*n2);
+        // moss and drifts sit on top of the cliff's ledges
+        diffuseColor.rgb=mix(mix(g,dirt,kP),rock,kC);
+        vec2 b1=(t1.ba-.5)*1.5+(t1b.ba-.5)*.9,b2=(t2.ba-.5)*1.9; vec2 bf=mix(b1,b2,kP)*(1.-kC); vec2 b3=(t3.ba-.5)*3.4+(t4.ba-.5)*1.; vec3 bump=vec3(bf.x,0.,bf.y)+mix(vec3(b3.x,b3.y,0.),vec3(0.,b3.y,b3.x),sideK)*kC;
+        gTop=(1.-kP)*(1.-kC); float hgt=mix(mix(t1.g,t2.g,kP),t3.g,kC); gCav=mix(.45,1.,smoothstep(.05,.5,hgt)); gR=mix(mix(FEEL[int(gLay.x)].y,.93,kP),.84,kC);
+        gPud=gWet>0.?gWet*smoothstep(.55,.63,texture2D(uNoise,gu*.047+.31).r*.8+texture2D(uNoise,gu*.19).g*.2-hgt*.07+pth*.06)*smoothstep(.05,.01,slope):0.;
+        float damp1=gWet>0.?smoothstep(.0,1.,gPud*2.5):0.; diffuseColor.rgb*=mix(1.,.42,damp1); gR=mix(gR,.05,smoothstep(.3,.9,gPud)); bump*=1.-.96*smoothstep(.3,.8,gPud); if(gPud>.3){ vec2 rp=vec2(texture2D(uNoise,gu*.35+uTime*.03).r,texture2D(uNoise,gu.yx*.35-uTime*.027).r)-.5; bump.xz+=rp*.06; gCav=1.; }
+        gM=0.; gNw=normalize(gn+bump);
         vec4 hx=hexc(vW.xz/11.); float crease=smoothstep(.022,.0,hx.z); diffuseColor.rgb*=1.-.3*crease*(1.-smoothstep(4.,16.,vGr.x));
       #else
-        vec2 duv=an.y>.6?vL.xz:(an.x>an.z?vL.zy:vL.xy);
-        #ifdef USE_INSTANCING
-          #if RIG==0
-            duv+=floor(vW.xz*.12)*.37;
-          #endif
+        int ly=int(vTx.z); float sd=fract(vTx.z); gF=FEEL[ly]; gTx=texture(uTex,vec3(vTx.xy,FROM[ly])); float grime=texture2D(uNoise,vTx.xy*.17+sd).r; gWear=0.; gCav=1.;
+        #ifdef LEAF
+        if(ly==14||ly==15){ float w=max(fwidth(gTx.g),.02); float a=clamp((gTx.g-.45)/w+.5,0.,1.); if(a<.08) discard; diffuseColor.a=a; } 
         #endif
-        vec4 dt=texture2D(uNoise,duv*.31); gN=dt.r; float grain=texture2D(uNoise,duv*vec2(.9,.12)+.3).g; diffuseColor.rgb*=.8+.24*dt.g+.18*grain;
-        #if RIG==1
-          // copies are not quite here: a purple shiver runs over them
+        diffuseColor.rgb*=mix(1.,gTx.r*2.,gF.w)*(.86+.28*sd)*(.84+.32*grime);
+        gM=gF.x; gR=clamp(gF.y+(.5-gTx.r)*.45+(grime-.5)*.2,.05,1.); gCav=ly<14?mix(.5,1.,smoothstep(.05,.45,gTx.g)):1.;
+        if(vEm<.01){ gWear=smoothstep(.5,.92,vTx.w+(gTx.g-.5)*.5+(grime-.5)*1.5-.12);
+          if(ly==0||ly==2||ly==20){ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.41,.4)+diffuseColor.rgb*.35,gWear*.75); gM=mix(gM,.75,gWear); gR=mix(gR,.32,gWear); } else if(ly==1||ly==3) diffuseColor.rgb*=1.+gWear*.75; }
+        #ifdef GOLD
+          gM=.95; gR=.16+(.5-gTx.r)*.3+grime*.12; gF.z*=.5;
         #endif
       #endif`)
-      .replace('#include <roughnessmap_fragment>', `float roughnessFactor=clamp(roughness+(gN-.5)*.35,.08,1.);`)
+      .replace('#include <roughnessmap_fragment>', `float roughnessFactor=gR;`).replace('#include <metalnessmap_fragment>', `float metalnessFactor=gM;`)
+      .replace('#include <normal_fragment_maps>', `
+      #ifdef GROUND
+        normal=normalize((viewMatrix*vec4(gNw,0.)).xyz);
+      #else
+        #ifdef LEAF
+        normal=normalize(vNormal);
+        #endif
+        { vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition); vec2 s0=dFdx(vTx.xy),s1=dFdy(vTx.xy); vec3 a1=cross(q1,normal),a0=cross(normal,q0); vec3 Tn=a1*s0.x+a0*s1.x,Bn=a1*s0.y+a0*s1.y; float dt=max(dot(Tn,Tn),dot(Bn,Bn)); float k=dt==0.?0.:inversesqrt(dt); vec2 b=(gTx.ba-.5)*gF.z*2.4; normal=normalize(normal+(Tn*b.x+Bn*b.y)*k); }
+      #endif`)
       .replace('#include <emissivemap_fragment>', `vec3 V0=normalize(cameraPosition-vW); float fr=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),3.);
-        totalEmissiveRadiance+=diffuseColor.rgb*vEm*2.2; totalEmissiveRadiance+=uRim*fr*.07;
+        totalEmissiveRadiance+=diffuseColor.rgb*vEm*2.2; totalEmissiveRadiance+=uRim*fr*.05;
       #ifdef GROUND
         for(int i=0;i<3;i++){ vec2 q=vW.xz-uCap[i].xy; float d=length(q),w=uCap[i].w; float ring=smoothstep(.22,.0,abs(d-uCap[i].z)-.05); totalEmissiveRadiance+=uCapC[i]*(ring*1.3+step(d,uCap[i].z)*step(fract(atan(q.x,q.y)/6.2831853+.5),w)*.16);
           float wave=w*30.; totalEmissiveRadiance+=uCapC[i]*crease*smoothstep(wave,wave-6.,d)*step(.99,w)*.55; }
+        if(gLay.x<8.5&&gLay.x>7.5){ vec2 gp=vL.xz*34.; vec2 gi=floor(gp); float gh=fract(sin(dot(gi,vec2(12.9898,78.233)))*43758.5453); float gl=smoothstep(.985,1.,fract(gh*7.+dot(V0,vec3(3.1,1.7,2.3))*1.6))*smoothstep(.35,.0,length(fract(gp)-.5)); totalEmissiveRadiance+=vec3(.75,.88,1.)*gl*gTop*1.6*smoothstep(26.,4.,length(cameraPosition-vW)); }
+      #endif
+      #ifdef LEAF
+        if(vTx.z>14.) totalEmissiveRadiance+=diffuseColor.rgb*uSunCol*pow(max(0.,dot(-V0,uSun)),3.)*.85*shade(vW);
       #endif
       #if RIG==1
-        float bd=.5+.5*sin(vW.y*22.-uTime*7.); totalEmissiveRadiance+=uEcho*(fr*.38+bd*bd*.02)*(1.-vFx.y); totalEmissiveRadiance+=vec3(1.,.6,.15)*fr*.5*vFx.y;
+        float bd=.5+.5*sin(vW.y*22.-uTime*7.); totalEmissiveRadiance+=uEcho*(fr*.3+bd*bd*.015)*(1.-vFx.y); totalEmissiveRadiance+=vec3(1.,.6,.15)*fr*.5*vFx.y;
         if(vFx.x>=0.) totalEmissiveRadiance+=vec3(1.)*vFx.x; else { float ds=texture2D(uNoise,vL.xy*.6+vL.z*.3).g; float e=ds+vFx.x*1.05; if(e<0.) discard; totalEmissiveRadiance+=uEcho*smoothstep(.16,0.,e)*4.; }
       #elif RIG==2
         totalEmissiveRadiance+=vec3(1.)*max(0.,vFx.x)*.8;
       #elif RIG==3
         vec3 sc=vFx.w>.5?vec3(.25,1.,.55):vec3(1.,.12,.3); totalEmissiveRadiance+=vec3(1.)*max(0.,vFx.x)*.8+sc*vEm*(vFx.y<.5?.7+vFx.z*5.:0.)+(vFx.w>.5?vec3(.1,.5,.3):uEcho)*fr*.4; if(vFx.y>.5) diffuseColor.rgb*=.22;
       #endif`)
+      .replace('#include <aomap_fragment>', `{ float sh=shade(vW); reflectedLight.directDiffuse*=sh*mix(1.,gCav,.35); reflectedLight.directSpecular*=sh*gCav; reflectedLight.indirectDiffuse*=gCav; reflectedLight.indirectSpecular*=gCav*mix(.55,1.,clamp(vLN.y*.5+.5,0.,1.)); }`)
       .replace('#include <opaque_fragment>', `${o.gun ? '' : 'outgoingLight=haze(outgoingLight);'}\n#include <opaque_fragment>`);
   };
   return m;
 }
+// what a moving or leafy thing looks like to the sun, so its shadow walks too
+const shadows = {}; function caster(o) {
+  const k = o.rig || (o.leaf ? 'leaf' : 0); if (!k) return null; if (shadows[k]) return shadows[k]; const m = new T.MeshDepthMaterial({ side: o.leaf ? T.DoubleSide : T.FrontSide }); m.defines = { RIG: o.rig || 0 }; if (o.leaf) m.defines.LEAF = 1; m.customProgramCacheKey = () => 'cast' + k;
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nuniform float uTime; ${o.rig ? RIG[1] : RIG[0]}\nattribute vec4 aTx; varying vec4 vTx;`).replace('#include <begin_vertex>', 'vec3 transformed=vec3(position),rn=vec3(normal); rig(transformed,rn); vTx=aTx;');
+    if (o.leaf) s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nprecision highp sampler2DArray; uniform sampler2DArray uTex; varying vec4 vTx;').replace('#include <map_fragment>', 'if(vTx.z>14.&&texture(uTex,vec3(vTx.xy,floor(vTx.z))).g<.4) discard;'); };
+  return shadows[k] = m;
+}
 export function instanced(geo, mat, n, shadow = true, rig = false) {
-  const m = new T.InstancedMesh(geo, mat, n); m.count = 0; m.frustumCulled = false; m.castShadow = shadow; m.receiveShadow = true; m.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  const m = new T.InstancedMesh(geo, mat, n); m.count = 0; m.frustumCulled = false; m.castShadow = shadow; m.receiveShadow = true; m.instanceMatrix.setUsage(T.DynamicDrawUsage); const d = mat.defines || {}, c = caster({ rig: d.RIG, leaf: d.LEAF }); if (c) m.customDepthMaterial = c;
   if (rig) for (const k of ['iA', 'iB']) { const a = new T.InstancedBufferAttribute(new Float32Array(n * 4), 4); a.setUsage(T.DynamicDrawUsage); geo.setAttribute(k, a); }
   return m;
 }
@@ -154,7 +201,7 @@ export class Gfx {
     this.sun = new T.DirectionalLight('#fff', 3); this.sun.castShadow = true; this.scene.add(this.sun, this.sun.target);
     this.hemi = new T.HemisphereLight('#bcd4ff', '#6a5a40', .5); this.scene.add(this.hemi);
     this.flash = new T.PointLight('#ffb060', 0, 16, 1.8); this.scene.add(this.flash);
-    U.uNoise.value = noiseTex(r); this.skyScene = new T.Scene(); this.sky = new T.Mesh(new T.SphereGeometry(10, 32, 20), skyMat()); this.sky.frustumCulled = false; this.sky.renderOrder = -10; this.scene.add(this.sky);
+    U.uNoise.value = noiseTex(r); U.uTex.value = bakeTex(r); U.uShX.value = this.sun.shadow.matrix; this.skyScene = new T.Scene(); this.sky = new T.Mesh(new T.SphereGeometry(10, 32, 20), skyMat()); this.sky.frustumCulled = false; this.sky.renderOrder = -10; this.scene.add(this.sky);
     this.pm = new T.PMREMGenerator(r);
     this.quad = new T.Mesh(new T.PlaneGeometry(2, 2)); this.quad.frustumCulled = false; this.qs = new T.Scene(); this.qs.add(this.quad); this.qc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     this.mBright = pass(`uniform sampler2D t; uniform vec2 px; void main(){ vec3 a=vec3(0.); float w=0.; for(int i=0;i<4;i++){ vec2 o=vec2(float(i&1)*2.-1.,float(i>>1)*2.-1.); vec3 c=min(texture2D(t,v+o*px).rgb,vec3(24.)); float k=1./(1.+max(c.r,max(c.g,c.b))); a+=c*k; w+=k; } a/=w; float l=max(a.r,max(a.g,a.b)); a*=smoothstep(.85,1.7,l); gl_FragColor=vec4(a,1.); }`, { t: { value: null }, px: { value: new T.Vector2() } });

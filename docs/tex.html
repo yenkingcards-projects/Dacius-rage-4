@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><title>Every surface</title><style>html,body{margin:0;background:#222}canvas{display:block}</style><canvas id="c" width="1280" height="1280"></canvas>
+<script type="module">
+// All 16 surface textures, lit from the top left, 2 tiles each way.
+import * as T from '../lib/three.min.js'; import { bakeTex } from '../js/tex.js';
+const r = new T.WebGLRenderer({ canvas: document.getElementById('c'), preserveDrawingBuffer: true }); r.setSize(1280, 1280, false); const t0 = performance.now(), t = bakeTex(r); window.__i = { bake: performance.now() - t0 };
+const m = new T.ShaderMaterial({ uniforms: { t: { value: t } }, vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: `precision highp sampler2DArray; varying vec2 v; uniform sampler2DArray t; void main(){ vec2 p=v*4.; float l=floor(p.x)+4.*(3.-floor(p.y)); vec4 c=texture(t,vec3(fract(p)*1.5,l)); vec3 n=normalize(vec3((c.ba-.5)*3.,1.)); float d=max(0.,dot(n,normalize(vec3(-.6,.6,.8)))); vec3 k=vec3(c.r*d*1.2); if(l>13.5) k=mix(vec3(.3,.1,.4),k,step(.4,c.g)); gl_FragColor=vec4(k,1.); }` });
+const s = new T.Scene(); s.add(new T.Mesh(new T.PlaneGeometry(2, 2), m)); r.render(s, new T.OrthographicCamera(-1, 1, 1, -1, 0, 1)); const f = () => requestAnimationFrame(f); f();
+</script>
