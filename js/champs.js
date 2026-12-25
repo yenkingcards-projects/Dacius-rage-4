@@ -15,7 +15,7 @@ export class Champs {
     const c = G.crew.man(id, x, z, 0); Object.assign(c, { id, d, T: d.t * (o.k || 1), t: 0, y: L.height(x, z) + 26, vy: -34, land: false, hp: 999, max: 999, yaw: p.yaw, all: o.all, s: 1.12, spin: 0 }); this.l.push(c); if (!o.all) { G.champ = c; G.slow = 1.25; G.hud.ult(id); sfx('ult'); buzz([20, 40, 60]); } return c;
   }
   land(c) {
-    const G = this.G, id = c.id, col = c.d.color; c.land = true; G.fx.mark(c.x, c.y, c.z, 11, col, .7); G.fx.mark(c.x, c.y, c.z, 6, '#ffffff', .4); G.fx.boom(c.x, c.y + .4, c.z, 3.6, col, 1.4); G.fx.streak(c.x, c.y, c.z, c.x, c.y + 60, c.z, col, 1.1, .5); sfx('boom', { x: c.x, z: c.z }); G.p.shake = .8; G.blast(c.x, c.y + .5, c.z, 7, 60, 1, null); this.start(c);
+    const G = this.G, id = c.id, col = c.d.color; c.land = true; G.fx.mark(c.x, c.y, c.z, 11, col, .7); G.fx.mark(c.x, c.y, c.z, 6, '#ffffff', .4); G.fx.boom(c.x, c.y + .4, c.z, 3.6, col, 1.4); G.fx.streak(c.x, c.y, c.z, c.x, c.y + 60, c.z, col, 1.1, .5); G.fx.streak(c.x, c.y, c.z, c.x, c.y + 60, c.z, '#ffffff', .35, .8); for (let i = 0; i < 3; i++) G.fx.put(c.x, c.y + .4 + i * .5, c.z, { k: 10, c: i % 2 ? '#ffffff' : col, s: 1, s1: 9 + i * 5, life: .4 + i * .14, hot: 1.5 }); G.fx.many(24, c.x, c.y + .4, c.z, 6, { k: 0, c: col, s: .16, s1: .03, life: 2.2, hot: 4, up: 3, flo: 1, drag: 1.2 }); G.fx.many(8, c.x, c.y + .3, c.z, 9, { k: 3, c: '#a89a88', s: .8, s1: 2.6, life: 1.4, a: .6, drag: 2.6, up: .4 }); sfx('boom', { x: c.x, z: c.z }); G.p.shake = .8; G.blast(c.x, c.y + .5, c.z, 7, 60, 1, null); this.start(c);
   }
   start(c) {
     const G = this.G, id = c.id, hot = G.L.points[Math.min(2, G.point)];
@@ -31,7 +31,7 @@ export class Champs {
     for (const c of this.l) {
       if (!c.land) { c.y += c.vy * dt; c.arms = 1; G.fx.put(c.x, c.y + 1, c.z, { c: c.d.color, s: 2.2, s1: .3, life: .3, hot: 2 }); const f = L.height(c.x, c.z); if (c.y <= f) { c.y = f; this.land(c); } continue; }
       c.t += dt; c.at = Math.max(0, c.at - dt * 9); if (c.t > c.T) { this.end(c); continue; } c.tT -= dt; if (c.tT <= 0) { c.tT = .25; G.crew.seek(c, 60); } const t = c.tg && c.tg.hp > 0 ? c.tg : null, p = G.p;
-      if (t) c.pitch = damp(c.pitch, clamp(Math.atan2(t.y + 1 - c.y - 1.2, Math.hypot(t.x - c.x, t.z - c.z)), -.8, .8), 8, dt); c.arms = damp(c.arms, 0, 6, dt);
+      if (t) c.pitch = damp(c.pitch, clamp(Math.atan2(t.y + 1 - c.y - 1.2, Math.hypot(t.x - c.x, t.z - c.z)), -.8, .8), 8, dt); c.arms = damp(c.arms, 0, 6, dt); if (Math.random() < dt * 16) G.fx.put(c.x + rnd(-.6, .6), c.y + rnd(.1, 1.2), c.z + rnd(-.6, .6), { k: 0, c: c.d.color, s: .12, s1: .02, life: 1, hot: 3.4, flo: 1, v: [0, rnd(1, 2.4), 0] });
       switch (c.id) {
         case 'dacius': case 'wheresscuba': { const tx = t ? t.x : p.x - Math.sin(p.yaw) * 4, tz = t ? t.z : p.z - Math.cos(p.yaw) * 4, far = Math.hypot(tx - c.x, tz - c.z); this.go(c, far > 9 ? tx : c.x, far > 9 ? tz : c.z, 5.5, dt); if (t) { c.yaw = turn(c.yaw, Math.atan2(c.x - t.x, c.z - t.z), 9 * dt); c.cd -= dt; if (c.cd <= 0) { c.cd = c.id === 'dacius' ? .065 : .1; G.crew.gun(c, t, c.id === 'dacius' ? 27 : 17, c.id === 'dacius' ? '#ff8a2a' : '#d08aff', .04); } } break; }
         case 'twobeard': if (c.t < .75) { c.arms = clamp(c.t / .4); } else if (!c.did) { c.did = 1; c.arms = 0; c.at = 3; this.clap(c); } else { c.arms = Math.sin(c.t * 3) > .6 ? .4 : 0; if (t) c.yaw = turn(c.yaw, Math.atan2(c.x - t.x, c.z - t.z), 5 * dt); if (c.t > 3.6 && !c.did2) { c.did2 = 1; c.at = 3; this.clap(c, .6); } } break;

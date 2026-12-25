@@ -15,7 +15,7 @@ import { wake, music, hush } from './audio.js';
 const $ = s => document.querySelector(s), Q = new URLSearchParams(location.search), DEBUG = Q.has('debug'), load = $('#load'), step = k => load.style.setProperty('--k', k), rest = () => new Promise(r => setTimeout(r, 20));
 let g, hud, W = null, G = null, paused = false, last = 0, sel = openTo(), cam = 0, busy = false, menuT = 0;
 
-const guess = () => { const m = navigator.deviceMemory || 6, c = navigator.hardwareConcurrency || 4, t = matchMedia('(pointer: coarse)').matches; return t ? (m < 4 || c < 5 ? 0 : 1) : c < 5 ? 1 : 2; }, quality = () => Q.has('q') ? +Q.get('q') : S.set.q < 0 ? guess() : S.set.q;
+const guess = () => { const m = navigator.deviceMemory || 6, c = navigator.hardwareConcurrency || 4, t = matchMedia('(pointer: coarse)').matches; if (/iPhone|iPad/.test(navigator.userAgent) || t && /Mac/.test(navigator.userAgent)) return 1; /* Safari hides how strong an iPhone is; the speed governor sorts out old ones */ return t ? (m < 4 || c < 5 ? 0 : 1) : c < 5 ? 1 : 2; }, quality = () => Q.has('q') ? +Q.get('q') : S.set.q < 0 ? guess() : S.set.q;
 // an outpost on screen: also the view behind the menus
 function place(n, fresh) { if (W && W.n === n && !fresh && !W.used) return; if (W) W.w.dispose(); const L = buildLayout(n); W = { n, L, w: new World(g, L, LOOKS[n]) }; g.light(LOOKS[n]); }
 function mode(play) { I.on = play; I.reset(); $('#pad').hidden = !play; if (!play) { document.exitPointerLock && document.exitPointerLock(); hud.stop(); } }

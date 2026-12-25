@@ -7,7 +7,7 @@ const N = 1100, S = 220, D = 48, H = 44;
 // particle looks: 0 soft glow, 1 feather, 2 spark, 3 smoke, 4 star, 5 crumb, 6 paint blob, 7 butterfly, 8 muzzle flame, 9 fire, 10 shock ring
 export class Fx {
   constructor(gfx) {
-    this.gfx = gfx; this.p = []; this.s = []; this.d = []; this.h = []; this.cap = [420, 760, N][gfx.q]; const quad = new T.PlaneGeometry(1, 1);
+    this.gfx = gfx; this.p = []; this.s = []; this.d = []; this.h = []; this.e = []; this.cap = [420, 760, N][gfx.q]; const quad = new T.PlaneGeometry(1, 1);
     const mk = (n, names, vs, fs, o = {}) => { const g = new T.InstancedBufferGeometry(); g.index = quad.index; g.setAttribute('position', quad.attributes.position); g.setAttribute('uv', quad.attributes.uv); const A = names.map(k => { const a = new T.InstancedBufferAttribute(new Float32Array(n * 4), 4); a.setUsage(T.DynamicDrawUsage); g.setAttribute(k, a); return a; }); g.instanceCount = 0; const m = new T.Mesh(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.CustomBlending, blendSrc: 201, blendDst: 205, blendSrcAlpha: 200, blendDstAlpha: 201, uniforms: U, vertexShader: vs, fragmentShader: fs, ...o })); m.frustumCulled = false; m.renderOrder = 5; gfx.scene.add(m); return { m, g, A }; };
     // colours are multiplied by alpha already; a second alpha of 0 makes a particle glow instead of cover
     this.P = mk(N, ['a', 'b', 'c'], `attribute vec4 a,b,c; varying vec2 v; varying vec4 k; varying vec2 t; varying vec3 ls; uniform vec3 uSun; void main(){ v=uv*2.-1.; k=c; t=b.xw; { vec3 w=(viewMatrix*vec4(uSun,0.)).xyz; float cs=cos(b.y),sn=sin(b.y); ls=vec3(cs*w.x+sn*w.y,-sn*w.x+cs*w.y,w.z); } k.a*=mix(1.,smoothstep(.5,3.2,distance(a.xyz,cameraPosition)),step(.7,a.w)); float s=sin(b.y),o=cos(b.y); vec2 q=position.xy*vec2(1.,b.z); q=vec2(o*q.x-s*q.y,s*q.x+o*q.y)*a.w; vec4 p=viewMatrix*vec4(a.xyz,1.); p.xy+=q; gl_Position=projectionMatrix*p; }`,
@@ -29,14 +29,14 @@ export class Fx {
   feathers(x, y, z, c = '#ffffff', n = 12) { this.many(n, x, y, z, 5, { k: 1, c, s: .26, st: 1.7, g: -3.2, drag: 2.6, life: 1.5, spin: 4, up: 2.4, flo: 1 }); this.many(3, x, y, z, 1.5, { k: 3, c: '#fff8ea', s: .7, s1: 1.7, life: .45, a: .7, drag: 2 }); this.put(x, y, z, { c: '#ffe9b0', s: 1.8, s1: .4, life: .14, hot: 1.6 }); }
   boom(x, y, z, r, c = '#ff9a3a', q = 1) {
     const g = this.gfx, k = g.q ? 1 : .6, m = k * q, warm = c !== '#c04aff' && c !== '#ff5ad0' && c !== '#ff6ac8' && c !== '#8ab0ff' && c !== '#4aff9a';
-    g.pop(x, y + .5, z, c, 30 * Math.min(2, r * .5) * q, 7 + r * 5, 5);
+    g.pop(x, y + .5, z, c, 20 * Math.min(2, r * .5) * q, 7 + r * 5, 5);
     this.put(x, y, z, { c, s: r * 3, s1: r * 1.4, life: .16, hot: 2.4 }); this.put(x, y + .1, z, { k: 10, c, s: r * .5, s1: r * 3.6, life: .32, hot: 1.6 });
     this.many(Math.round(6 * m), x, y + r * .2, z, r * 1.5, { k: 3, c: warm ? '#4c4650' : '#6a5880', s: r * .7, s1: r * 1.9, life: 1.9, a: .75, drag: 2.2, up: 1.6, spin: .4 });
     this.many(Math.round(9 * m), x, y, z, r * 2, { k: 9, c: warm ? '#ffffff' : c, s: r * .75, s1: r * 1.35, life: .62, drag: 4, up: 1.6, spin: .8 });
     this.many(Math.round(18 * m), x, y, z, r * 4.6, { k: 2, c, s: .13, st: 4, g: -9, life: .7, hot: 3.4, drag: 1, up: 2 });
     this.many(Math.round(9 * m), x, y, z, r * 2.4, { k: 5, c: warm ? '#4a3a30' : '#4a3a6a', s: .13, g: -14, life: 1.1, up: 4, spin: 9 });
     this.many(Math.round(10 * m), x, y, z, r * 1.6, { k: 0, c, s: .1, s1: .02, g: 1.2, life: 1.9, hot: 4, drag: 1.4, up: 1.6, flo: 1 });
-    this.mark(x, y - .1, z, r * 1.25, c, .34);
+    this.mark(x, y - .1, z, r * 1.25, c, .34); if (warm && r > 3 && q >= 1) this.burn(x, y - .2, z, 1.1, 5);
   }
   // a shot meets something solid. kind: what it is made of
   hit(x, y, z, nx, ny, nz, c = '#ffd9a0', kind = 0) {
@@ -46,7 +46,17 @@ export class Fx {
     for (let i = 2; i--;) this.put(X, Y, Z, { k: 3, c: d, s: .16, s1: R(.6, 1.1), life: R(.45, .8), a: metal ? .25 : .55, v: [nx * 1.6 + R(-.4, .4), ny * 1.6 + R(.1, .7), nz * 1.6 + R(-.4, .4)], drag: 3 });
     if (!metal) for (let i = 3; i--;) this.put(X, Y, Z, { v: [nx * 2.5 + R(-1.6, 1.6), ny * 2 + R(.6, 3), nz * 2.5 + R(-1.6, 1.6)], k: 5, c: d, s: R(.03, .07), st: wood ? 2.6 : 1, life: .7, g: -12, spin: 11 });
   }
+  // something that goes on burning (hot 1) or only smoking (hot 0) for a while. r: size
+  burn(x, y, z, r, secs, hot = 1, c = '#4c4650') { if (this.e.length > 40) return; const e = { x, y, z, r, t: secs, hot, c, n: 0, m: 0 }; this.e.push(e); return e; }
+  smoulder(dt, cam) {
+    const g = this.gfx.q ? 1 : 2; for (let i = this.e.length - 1; i >= 0; i--) {
+      const e = this.e[i], r = e.r; e.t -= dt; if (e.t <= 0) { this.e.splice(i, 1); continue; } const d = Math.hypot(e.x - cam.position.x, e.z - cam.position.z); if (d > 75) continue; const k = Math.min(1, e.t * .3);
+      if ((e.n -= dt) <= 0) { e.n = (e.hot ? .3 : .42) * g; this.put(e.x + R(-.2, .2) * r, e.y + r * .3, e.z + R(-.2, .2) * r, { k: 3, c: e.c, s: r * .32, s1: r * 1.5, life: R(1.8, 2.8), a: .5 * k, v: [R(.2, .6), R(1.1, 1.8), R(-.2, .2)], drag: .3, spin: R(-.5, .5) }); }
+      if (e.hot && d < 45 && (e.m -= dt) <= 0) { e.m = .08 * g; this.put(e.x + R(-.35, .35) * r, e.y, e.z + R(-.35, .35) * r, { k: 9, c: '#ff9a4a', s: r * R(.8, 1.2) * k, s1: r * .35, a: 1.15, life: R(.5, .85), v: [0, R(1.3, 2.3), 0], drag: .5, spin: R(-1, 1) }); if (Math.random() < .3) this.put(e.x, e.y + r * .3, e.z, { k: 0, c: '#ff8a3a', s: .08, s1: .015, life: 1.8, hot: 4, flo: 1, v: [R(-.8, .8), R(1.4, 2.6), R(-.8, .8)], drag: .6 }); }
+    }
+  }
   update(dt, cam) {
+    this.smoulder(dt, cam);
     const P = this.P, [a, b, c] = P.A.map(x => x.array); let n = 0;
     for (let i = this.p.length - 1; i >= 0; i--) { const p = this.p[i]; p.t += dt; if (p.t >= p.life) { this.p.splice(i, 1); continue; } const d = Math.exp(-p.drag * dt); p.vx *= d; p.vz *= d; p.vy = p.vy * d + p.g * dt; if (p.flo) { p.vx += Math.sin(p.t * 5 + p.seed * 9) * dt * 3; } p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.rot += p.spin * dt; }
     for (const p of this.p) { const f = p.t / p.life, j = n * 4; a[j] = p.x; a[j + 1] = p.y; a[j + 2] = p.z; a[j + 3] = p.s + (p.s1 - p.s) * f; let rot = p.rot; if (p.k === 2) { const e = cam.matrixWorldInverse.elements, vx = e[0] * p.vx + e[4] * p.vy + e[8] * p.vz, vy = e[1] * p.vx + e[5] * p.vy + e[9] * p.vz; rot = Math.atan2(-vx, vy); } b[j] = p.k; b[j + 1] = rot; b[j + 2] = p.st; b[j + 3] = p.seed; c[j] = p.r; c[j + 1] = p.gg; c[j + 2] = p.b; c[j + 3] = p.k === 9 ? 1 - f : p.a * clamp((1 - f) * 2.2) * (p.k === 3 ? Math.min(1, .35 + f * 6) : 1); n++; }
@@ -54,6 +64,6 @@ export class Fx {
     { const [a, b, c] = this.S.A.map(x => x.array); let n = 0; for (let i = this.s.length - 1; i >= 0; i--) { const s = this.s[i]; s.t += dt; if (s.t > s.life && s.t > dt * 1.01) { this.s.splice(i, 1); } } for (const s of this.s) { const j = n * 4, k = 1 - s.t / s.life; a[j] = s.ax; a[j + 1] = s.ay; a[j + 2] = s.az; a[j + 3] = s.w; b[j] = s.bx; b[j + 1] = s.by; b[j + 2] = s.bz; c[j] = s.c.r; c[j + 1] = s.c.g; c[j + 2] = s.c.b; c[j + 3] = clamp(k + .15); n++; } this.S.g.instanceCount = n; this.S.m.visible = n > 0; this.S.A.forEach(x => { x.needsUpdate = true; }); }
     { const [a, b, c] = this.D.A.map(x => x.array); let n = 0; for (let i = this.d.length - 1; i >= 0; i--) { const s = this.d[i]; s.t += dt; if (s.t > s.life || s.off) this.d.splice(i, 1); } for (const s of this.d) { const j = n * 4, f = s.t / s.life; a[j] = s.x; a[j + 1] = s.y; a[j + 2] = s.z; a[j + 3] = s.k ? s.r : s.r0 + (s.r - s.r0) * f; b[j] = s.k; b[j + 1] = f; b[j + 2] = b[j + 3] = 0; c[j] = s.c.r; c[j + 1] = s.c.g; c[j + 2] = s.c.b; c[j + 3] = s.k ? 1 : clamp((1 - f) * 2); n++; } for (let i = this.h.length - 1; i >= 0; i--) { const s = this.h[i]; s.t += dt; if (s.t > s.life) { this.h.splice(i, 1); continue; } const j = n * 4; a[j] = s.x; a[j + 1] = s.y; a[j + 2] = s.z; a[j + 3] = s.r; b[j] = 3; b[j + 1] = 0; b[j + 2] = s.nx; b[j + 3] = s.nz; c[j] = s.s; c[j + 3] = clamp((s.life - s.t) * .6); n++; } this.D.g.instanceCount = n; this.D.m.visible = n > 0; this.D.A.forEach(x => { x.needsUpdate = true; }); }
   }
-  clear() { this.p.length = this.s.length = this.d.length = this.h.length = 0; }
+  clear() { this.p.length = this.s.length = this.d.length = this.h.length = 0; this.e = this.e.filter(e => e.t > 1e6); }
 }
 export { R };
