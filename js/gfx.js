@@ -276,7 +276,7 @@ const skyMat = () => new T.ShaderMaterial({ side: T.BackSide, depthWrite: false,
       } else c=air(d);
       if(uCrack>.001&&f>.0){ float a=atan(p.y,p.x); float n=texture2D(uNoise,p*.7).r-.5; float w=abs(fract(a*1.1141+n*.55+.08*sin(l*24.))-.5); float len=uCrack*.95; float cr=smoothstep(.03*(1.-l/len)/(l*3.+.15),0.,w)*smoothstep(len,len*.4,l); c=mix(c,vec3(.75,.35,1.)*3.4,clamp(cr,0.,1.)); c+=vec3(.4,.1,.8)*exp(-l*4./len)*.5*uCrack; }
     } else c=air(d);
-    c=mix(c,uFog,smoothstep(.07,-.04,d.y)); gl_FragColor=vec4(max(c,0.),500.); }` });
+    c=mix(c,uFog,smoothstep(.07,-.04,d.y)); gl_FragColor=vec4(max(c,0.),500.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` });
 
 // ---- finish: glow, sun shafts, tone, colour ----
 const FS = `varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }`;
