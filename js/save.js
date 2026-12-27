@@ -9,7 +9,7 @@ const read = t => { const s = merge(fresh(), JSON.parse(t)), f = fresh(); for (c
 export const S = fresh(); let last = null; // the text we last read or wrote
 // Also called when another tab saves, or this one comes back: take the newer progress, so two open tabs cannot undo each other.
 const load = () => { let t = null; try { t = localStorage.getItem(KEY); if (t && t !== last) { last = t; Object.assign(S, read(t)); } } catch { if (t) try { localStorage.setItem(KEY + '-broken', t); } catch { /* full */ } } };
-load(); if (globalThis.document) { addEventListener('storage', e => { if (e.key === KEY) load(); }); document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); }); }
+load(); if (globalThis.addEventListener) { addEventListener('storage', e => { if (e.key === KEY) load(); }); document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); }); }
 export const persist = () => { try { const t = JSON.stringify(S); localStorage.setItem(KEY, t); last = t; } catch { /* private mode: play without saving */ } };
 export const wipe = () => { for (const k in S) delete S[k]; Object.assign(S, fresh()); persist(); };
 export const gunLv = k => S.guns[k] || 0;
