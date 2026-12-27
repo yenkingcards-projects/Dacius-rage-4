@@ -17,7 +17,7 @@ export class Player {
     if (this.troop === 'bruiser') { this.max += 35; this.hp = this.max; } if (this.troop === 'skater') { this.up.spd = .1; this.up.dash = .35; } if (this.troop === 'balloon') this.up.rel = .4; if (this.troop === 'sniper') this.up.head = .33;
     this.guns = kit.map(k => this.gun(k)); this.cur = 0; this.swapT = 0; gunMat = gunMat || skin({ gun: 1, rough: .45, metal: .25, env: 1.1 }); goldMat = goldMat || skin({ gun: 1, rough: .24, metal: .62, env: 2.1 });
     this.vm = new T.Group(); G.gfx.cam.add(this.vm); this.sb = new T.Mesh(new T.BufferGeometry(), gunMat); this.sm = new T.Mesh(new T.BufferGeometry(), gunMat); this.sb.frustumCulled = this.sm.frustumCulled = false; this.sm.position.set(0, 0, 0); this.sb.layers.set(1); this.sm.layers.set(1); this.vm.add(this.sb, this.sm); this.vm.scale.setScalar(.74); this.show();
-    this.tip = new T.Vector3(); this.fwd = new T.Vector3(); this.tgt = null;
+    this.tip = new T.Vector3(); this.eyeY = P.eye; this.fwd = new T.Vector3(); this.tgt = null;
   }
   gun(k) { const lv = Math.max(1, gunLv(k)), d = GUNS[k], g = { k, d, lv, dmg: d.dmg * (lv > 1 ? 1.2 : 1), cd: 0, re: 0, spin: 0, idle: 9 }; g.mag = g.ammo = this.magOf(g); return g; }
   magOf(g) { return Math.round((g.d.mag + (g.lv > 2 ? g.d.more || 0 : 0)) * (1 + (this.up ? this.up.mag : 0))); }
