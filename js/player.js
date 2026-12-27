@@ -26,7 +26,7 @@ export class Player {
   show() { const k = this.g.k, gold = this.g.lv >= GUN_MAX, id = k + this.troop + gold, q = gunGeo[id] || (gunGeo[id] = gold ? gild(GUN_GEO[k](this.troop)) : GUN_GEO[k](this.troop)); this.sb.material = this.sm.material = gold ? goldMat : gunMat; this.sb.geometry = q.body; this.sm.geometry = q.move; this.q = q; this.sm.position.set(0, 0, 0); this.sm.rotation.set(0, 0, 0); this.spinA = 0; this.slide = 0; }
   swap(i) { if (this.guns.length < 2 || i === this.cur || this.swapT > 0) return; this.nextGun = i; this.swapT = .36; this.g.re = 0; I.aim = false; sfx('swap'); }
   damage(n, x, z, o = {}) {
-    if (this.dead || this.dashT > 0 && !o.fall || this.G.over || this.G.calm) return; n *= this.G.lvl.hurt * Math.max(.6, 1 - this.G.count.down * .08); if (this.G.god) n = 0; this.calm = 0;
+    if (this.dead || this.dashT > 0 && !o.fall || this.G.over || this.G.calm || this.G.boss?.over) return; n *= this.G.lvl.hurt * Math.max(.6, 1 - this.G.count.down * .08); if (this.G.god) n = 0; this.calm = 0;
     if (this.shield > 0) { const s = Math.min(this.shield, n); this.shield -= s; n -= s; }
     this.hp -= n; this.hurt = Math.min(1, this.hurt + n / 26 + .15); this.shake = Math.min(1, this.shake + n / 40); if (n > 2) { sfx('hurt', { v: Math.min(1, n / 14) }); buzz(18); } if (x !== undefined) this.G.hud.dir(Math.atan2(this.x - x, this.z - z));
     if (this.hp <= 0) { this.hp = 0; this.dead = true; this.G.lose(); }
