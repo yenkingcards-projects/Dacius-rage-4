@@ -17,6 +17,7 @@ bash test/all.sh
 ```
 
 Runs every check side by side: map shapes, models, and a bot that plays all six outposts to the end. `node test/offline.mjs` checks it plays with the server off. `docs/view.html` looks at any model or place.
+`node test/smoke.mjs` (half a minute, no install) opens the real page in a pretend phone (`test/minidom.mjs`, `test/fakegl.mjs`) and goes through every screen, all six outposts, a win, the ending, odd saves and a lost picture. It stops on any error, blank screen, NaN or bad save. Run it before every push.
 
 ## File map
 
