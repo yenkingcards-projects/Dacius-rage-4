@@ -10,6 +10,7 @@ assert.match(html, /rel="privacy-policy" href="privacy\.html"/);
 const isFour=html.includes('name="dr4-build"');
 if(isFour){
  const ui=read('js/ui.js');
+ assert.doesNotMatch(html.match(/<div id="turn">.*?<\/div>/s)?.[0] || "", /privacy-link/);
  assert.match(ui, /privacy-link" href="privacy\.html"/);
  assert.match(ui, /closest\?\.\('\.privacy-link'\)/);
  assert.doesNotMatch(html, /fonts\.(googleapis|gstatic)\.com/);
