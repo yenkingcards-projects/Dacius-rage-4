@@ -2,7 +2,7 @@
 // a complete deploy in a separate cache, then switch one pointer to it. Keep
 // the previous bundle when a phone goes offline or the CDN is mid-deploy.
 const META = 'dr4-cache-v2', PREFIX = 'dr4-game-v2-', LEGACY = 'dr4-game', FONTS = 'dr4-fonts', HOME = self.registration.scope, ACTIVE = new URL('__active', HOME).href, STAMP = new URL('__stamp', HOME).href, LOCAL = /(^|\.)(localhost)$|^127\./.test(self.location.hostname);
-const RELEASE = '2026-12-25-picture-2'; // the first release with the atomic cache; later deploys also use exact CDN validators
+const RELEASE = '2026-12-31-privacy-1'; // the first release with the atomic cache; later deploys also use exact CDN validators
 let pending;
 const stampOf = r => r.headers.get('etag') || r.headers.get('last-modified') || '';
 const published = r => r.headers.get('last-modified') || '';
@@ -14,7 +14,8 @@ async function refresh() {
   if (!res.ok) throw Error('Page unavailable');
   const html = await res.clone().text(), stamp = stampOf(res), modified = published(res);
   if (!html.includes('name="dr4-build" content="' + RELEASE + '"')) throw Error('Waiting for the new picture release');
-  const files = [...new Set([...html.matchAll(/(?:href|src)="([^"#:]+)"/g)].map(m => new URL(m[1], HOME).href))].filter(u => u.startsWith(HOME) && u !== HOME);
+  const fonts = ['fonts/bungee-1.woff2', 'fonts/bungee-2.woff2', 'fonts/bungee-3.woff2', 'fonts/rubik-4.woff2', 'fonts/rubik-5.woff2', 'fonts/rubik-6.woff2', 'fonts/rubik-7.woff2', 'fonts/rubik-8.woff2', 'fonts/rubik-9.woff2'];
+  const files = [...new Set([...html.matchAll(/(?:href|src)="([^"#:]+)"/g)].map(m => new URL(m[1], HOME).href).concat(fonts.map(f=>new URL(f,HOME).href)))].filter(u => u.startsWith(HOME) && u !== HOME);
   const stage = PREFIX + Date.now() + '-' + Math.random().toString(36).slice(2, 8), prev = await active();
   try {
     const got = await Promise.all(files.map(async url => {
@@ -56,7 +57,7 @@ async function file(req, name) {
 }
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url); if (e.request.method !== 'GET') return;
-  if (/^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)) return e.respondWith(file(e.request, FONTS));
   if (!u.href.startsWith(HOME) || /\/(docs|test|tools)\//.test(u.pathname)) return;
+  if (u.pathname === new URL('privacy.html', HOME).pathname) return e.respondWith(file(e.request));
   e.respondWith(e.request.mode === 'navigate' ? page() : file(e.request));
 });
