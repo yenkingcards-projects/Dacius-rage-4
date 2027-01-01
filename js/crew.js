@@ -13,7 +13,7 @@ export class Crew {
   constructor(G) {
     this.G = G; this.m = people(); for (const k in this.m) { this.m[k].count = 0; G.gfx.scene.add(this.m[k]); } this.l = []; this.extra = []; this.bT = 0; this.said = {}; this.wT = 3; const s = G.L.start, at = i => G.L.near(s.x + [-5, 5.5, -7, 7][i], s.z - [5, 7, 9, 3][i], 1.5);
     SQUADS[G.n].filter(k => k !== S.troop).slice(0, 3).forEach((k, i) => this.l.push(this.man(k, ...at(i), i))); if (S.seen.friend) this.l.push(this.man('echo', ...at(3), 3));
-    if (G.n >= 1 && G.n < 5) this.pim = { k: 'pim', s: .82, x: s.x + 2, z: s.z + 1, y: G.L.height(s.x, s.z), yaw: 0, ph: 0, amt: 0, at: 0, pitch: 0, side: 1 };
+    if (G.n >= 1 && G.n < 5) this.pim = { k: 'pim', s: .82, x: s.x + 2, z: s.z + 1, y: G.L.height(s.x, s.z), vx: 0, vz: 0, yaw: 0, ph: 0, amt: 0, at: 0, pitch: 0, side: 1 };
   }
   man(k, x, z, i) { const d = TROOPS[k], hp = d ? d.hp : 90; return { k, i, T: d, x, z, y: this.G.L.height(x, z), vx: 0, vz: 0, yaw: 0, pitch: 0, hp, max: hp, down: 0, ph: rnd(0, 6), amt: 0, at: 0, cd: rnd(0, 1), arms: 0, flash: 0, tT: rnd(0, .4), tg: null, r: .4, burst: 0, spot: null, sT: 0, s: d && d.big ? 1.14 : 1, mend: rnd(2, 5), heal(n) { this.hp = Math.min(this.max, this.hp + n); } }; }
   // say something in a bubble. ev picks the lines (BARKS in story.js), c who; now = do not wait your turn

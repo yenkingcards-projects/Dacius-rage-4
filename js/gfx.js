@@ -276,7 +276,7 @@ const skyMat = () => new T.ShaderMaterial({ side: T.BackSide, depthWrite: false,
       } else c=air(d);
       if(uCrack>.001&&f>.0){ float a=atan(p.y,p.x); float n=texture2D(uNoise,p*.7).r-.5; float w=abs(fract(a*1.1141+n*.55+.08*sin(l*24.))-.5); float len=uCrack*.95; float cr=smoothstep(.03*(1.-l/len)/(l*3.+.15),0.,w)*smoothstep(len,len*.4,l); c=mix(c,vec3(.75,.35,1.)*3.4,clamp(cr,0.,1.)); c+=vec3(.4,.1,.8)*exp(-l*4./len)*.5*uCrack; }
     } else c=air(d);
-    c=mix(c,uFog,smoothstep(.07,-.04,d.y)); gl_FragColor=vec4(max(c,0.),500.); }` });
+    c=mix(c,uFog,smoothstep(.07,-.04,d.y)); gl_FragColor=vec4(max(c,0.),500.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` });
 
 // ---- finish: glow, sun shafts, tone, colour ----
 const FS = `varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }`;
@@ -324,7 +324,8 @@ void main(){ float z=D(v); if(z<.9||z>58.){ gl_FragColor=vec4(1.,z,0.,1.); retur
         x=mix(x*12.92,1.055*pow(max(x,0.),vec3(1./2.4))-.055,step(.0031308,x)); x+=(fract(sin(dot(v*917.+uT,vec2(12.9898,78.233)))*43758.5453)-.5)/200.; gl_FragColor=vec4(x,1.); if(uPb>0.){ vec4 k=texture2D(t,v); float n=max(k.r,max(k.g,k.b)); gl_FragColor=vec4(max(x.r,max(x.g,x.b)),sqrt(clamp(n,0.,1.)),k.a>.02?1.:0.,1.); } }`, this.F);
     this.t = 0; this.setQ(q); this.guard = new Guard(this);
     canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.lost = true; this.onLost?.(); });
-    canvas.addEventListener('webglcontextrestored', () => { this.lost = false; this.onRestore?.(); });
+    // two pictures lived only on the graphics chip: the surface patterns and the light from the sky
+    canvas.addEventListener('webglcontextrestored', () => { this.lost = false; U.uMat.value = surfaces(r, U.uMat.value.image.width); if (this.env) this.bake(); this.onRestore?.(); });
   }
   // q: 0 light, 1 middle, 2 full
   setQ(q) { q = Math.max(0, Math.min(2, q | 0)); this.q = q; SKY.uLite.value = q ? 0 : 1; const s = [768, 1024, 2048][q]; this.sun.shadow.mapSize.set(s, s); if (this.sun.shadow.map) { this.sun.shadow.map.dispose(); this.sun.shadow.map = null; } this.maxPR = Math.min(window.devicePixelRatio || 1, this.compatible ? [1, 1.35, 1.6][q] : [1, 1.6, 2][q]); this.samples = this.safe ? 0 : [0, 2, 4][q]; this.pace = new Pace(); [this.scale, this.ease] = GEARS[0]; this.r.shadowMap.autoUpdate = true; this.size(true); }
